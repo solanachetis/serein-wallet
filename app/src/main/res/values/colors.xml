@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as the Compose theme (ui/Theme.kt): anthracite ground, white text, one yellow. -->
+    <color name="bg">#FF16191C</color>
+    <color name="text">#FFFFFFFF</color>
+    <color name="muted">#FFA9B1B8</color>
+    <color name="positive">#FF3DDC84</color>
+    <color name="negative">#FFFF6B5E</color>
+    <color name="launcher_bg">#FF16191C</color>
+</resources>

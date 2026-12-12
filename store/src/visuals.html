@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Serein — visuels du store</title>
+<!--
+  Renders the dApp Store visuals. Open through a local server at the project root, e.g.
+  visuals.html?shot=1 (1080x1920), ?icon (512x512), ?banner (1200x600). See ../make-visuals.ps1.
+-->
+<style>
+  @font-face { font-family: "Barlow Condensed"; src: url("../../site/fonts/barlow-condensed-black-italic.ttf"); font-weight: 900; font-style: italic; }
+  @font-face { font-family: "Barlow Condensed"; src: url("../../site/fonts/barlow-condensed-extrabold-italic.ttf"); font-weight: 800; font-style: italic; }
+  @font-face { font-family: "Montserrat"; src: url("../../site/fonts/montserrat-regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Montserrat"; src: url("../../site/fonts/montserrat-semibold.ttf"); font-weight: 600; }
+  :root { --jaune: #ffd600; --anthracite: #16191c; --tuile: #24292d; --relief: #30363b; --contour: #4a535b; --gris: #a9b1b8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--anthracite); color: #fff; overflow: hidden; }
+  .cond { font-family: "Barlow Condensed", sans-serif; font-style: italic; text-transform: uppercase; }
+  .tag {
+    display: inline-block; background: var(--jaune); color: var(--anthracite);
+    font: italic 800 40px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase;
+    padding: 12px 30px 10px 22px; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+
+  /* 1080 x 1920 screenshot: a board headline, then the real screen bleeding off the bottom edge. */
+  .shot { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .shot .head { position: absolute; left: 90px; right: 90px; top: 112px; }
+  .shot h1 { margin: 30px 0 22px; font: italic 900 104px/.92 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .shot p { margin: 0; font: 400 36px/1.38 "Montserrat", sans-serif; color: var(--gris); max-width: 860px; }
+  .shot .screen {
+    position: absolute; left: 110px; width: 860px; top: 690px; height: 1400px;
+    border: 3px solid var(--contour); border-radius: 64px; overflow: hidden; background: var(--tuile);
+  }
+  .shot .screen img { display: block; width: 100%; }
+
+  /* 512 x 512 store icon: square, full bleed, no transparency (the store rounds it). */
+  .icon { width: 512px; height: 512px; display: block; }
+
+  /* 1200 x 600 banner. */
+  .banner { position: relative; width: 1200px; height: 600px; overflow: hidden; }
+  .banner .text { position: absolute; left: 80px; top: 92px; width: 640px; }
+  .banner .word { margin: 34px 0 0; font: italic 900 196px/.84 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .banner .word span { color: var(--jaune); }
+  .banner .line { margin: 26px 0 0; font: italic 800 52px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .banner .screen {
+    position: absolute; left: 790px; top: 64px; width: 330px; height: 620px;
+    border: 3px solid var(--contour); border-radius: 34px; overflow: hidden; background: var(--tuile);
+  }
+  .banner .screen img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<script>
+const SHOTS = [
+  { img: "accueil", tag: "Wallet Solana", title: "Ton argent,|sans stress", sub: "Solde, envois et sécurité d'un coup d'œil, sur ton Seeker." },
+  { img: "verifier", tag: "Envoyer", title: "Vérifié avant|chaque envoi", sub: "Serein teste l'envoi sur le réseau, sans rien envoyer, avant ta signature." },
+  { img: "adresse", tag: "Adresse", title: "La bonne adresse,|à coup sûr", sub: "Tu confirmes le début et la fin avec le destinataire." },
+  { img: "actifs", tag: "Actifs", title: "Les arnaques|mises à part", sub: "Les jetons suspects ne comptent pas dans ton solde." },
+  { img: "activite", tag: "Activité", title: "Ton historique|en clair", sub: "Chaque opération en une phrase simple." },
+  { img: "alertes", tag: "Alertes", title: "Prévenu quand|le prix bouge", sub: "Tu choisis le seuil, Serein te prévient." },
+  { img: "securite", tag: "Sécurité", title: "Tes clés restent|dans le Seed Vault", sub: "Verrou, limite d'envoi et autorisations au même endroit." },
+];
+const q = new URLSearchParams(location.search);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+if (q.has("icon")) {
+  document.body.innerHTML = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="15 15 78 78">
+    <rect x="15" y="15" width="78" height="78" fill="#16191C"/>
+    <path fill="#FFD600" d="M54,27L77,36L77,54C77,69 67,79 54,83C41,79 31,69 31,54L31,36Z"/>
+    <path d="M43,55L51,63L66,46" fill="none" stroke="#16191C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+} else if (q.has("banner")) {
+  document.body.innerHTML = `<div class="banner">
+    <div class="text"><span class="tag">Wallet Solana pour le Seeker</span>
+      <p class="word">Serein<span>.</span></p>
+      <p class="line">Vérifié avant chaque envoi.</p></div>
+    <div class="screen"><img src="screens/accueil.png" alt=""></div></div>`;
+} else {
+  const s = SHOTS[(Number(q.get("shot")) || 1) - 1];
+  document.body.innerHTML = `<div class="shot">
+    <div class="head"><span class="tag">${esc(s.tag)}</span><h1>${s.title.split("|").map(esc).join("<br>")}</h1><p>${esc(s.sub)}</p></div>
+    <div class="screen"><img src="screens/${s.img}.png" alt=""></div></div>`;
+}
+</script>
+</body>
+</html>

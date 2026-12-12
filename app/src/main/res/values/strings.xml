@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown where a figure is not known yet. The same in every language. -->
+    <string name="no_value" translatable="false">—</string>
+    <string name="app_name" translatable="false">Serein</string>
+    <string name="raw_text" translatable="false">%1$s</string>
+    <string name="widget_name">Serein balance</string>
+    <string name="widget_description">Your balance and its 24-hour change</string>
+    <!-- Shown by the wallet when Serein asks to sign in (Sign in with Solana). -->
+    <string name="signin_statement">Sign in to Serein. This only proves you own this wallet: it moves no funds and costs nothing.</string>
+
+    <!-- Errors and times (core/Errors.kt, core/Format.kt) -->
+    <string name="ago_now">just now</string>
+    <string name="ago_min">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d d ago</string>
+    <string name="err_offline">No internet connection</string>
+    <string name="err_offline_do">Check Wi-Fi or mobile data, then try again.</string>
+    <string name="err_busy">Too many requests at once</string>
+    <string name="err_busy_do">Wait a minute, then try again.</string>
+    <string name="err_down">The service isn\'t answering right now</string>
+    <string name="err_down_do">Try again in a few minutes. Your funds are not affected.</string>
+    <string name="err_unsafe">Unsafe connection blocked</string>
+    <string name="err_unsafe_do">This Wi-Fi network tried to pass itself off as our server. Switch networks (mobile data), then try again.</string>
+    <string name="err_no_wallet">No wallet found on this phone</string>
+    <string name="err_no_wallet_do">Open your wallet app once (Seed Vault Wallet on the Seeker), then try again.</string>
+    <string name="err_declined">Nothing was signed</string>
+    <string name="err_declined_do">You cancelled in the wallet, or it didn\'t answer. Nothing left. You can start again.</string>
+    <string name="err_signin">The wallet\'s signature doesn\'t match</string>
+    <string name="err_signin_do">Serein saved nothing. Start the connection again from your wallet.</string>
+    <string name="err_wrong_account">The wallet offered another account</string>
+    <string name="err_wrong_account_do">Pick the account linked to Serein in the wallet, then start again.</string>
+    <string name="err_insufficient">Not enough balance</string>
+    <string name="err_insufficient_do">Lower the amount or add funds, then try again.</string>
+    <string name="err_fees">Not enough SOL for network fees</string>
+    <string name="err_fees_do">Add a little SOL (0.01 SOL is plenty), then try again.</string>
+    <string name="err_expired">The request expired</string>
+    <string name="err_expired_do">Nothing left. The network only waits about a minute: start the operation again.</string>
+    <string name="err_invalid_address">This isn\'t a Solana address</string>
+    <string name="err_invalid_address_do">Copy it again in full, or scan the recipient\'s QR code.</string>
+    <string name="err_too_small_new">Amount too small for this address</string>
+    <string name="err_too_small_new_do">A brand-new address must receive at least 0.001 SOL.</string>
+    <string name="err_price_moved">The price moved while preparing</string>
+    <string name="err_price_moved_do">Nothing left. Start the swap again for a fresh price.</string>
+    <string name="err_refused">The network would refuse this operation</string>
+    <string name="err_refused_do">Nothing left. Check the amount and try again.</string>
+    <string name="err_not_confirmed">Send not confirmed yet</string>
+    <string name="err_not_confirmed_do">The network is slow. Check Activity in a few minutes before trying again, so you don\'t pay twice.</string>
+    <string name="err_unknown">Something didn\'t work</string>
+    <string name="err_unknown_do">Try again. If it keeps happening, close and reopen the app. Your funds are not affected.</string>
+
+    <!-- Checks before sending (core/SendChecks.kt) -->
+    <string name="chk_self">This is your own address</string>
+    <string name="chk_self_do">You can\'t send money to yourself. Check the recipient\'s address.</string>
+    <string name="chk_token_account">This isn\'t a wallet address</string>
+    <string name="chk_token_account_do">It\'s an account inside a token. The funds could be lost. Ask the recipient for their wallet address.</string>
+    <string name="chk_program">This address belongs to a program</string>
+    <string name="chk_program_do">It isn\'t a person: money sent here would most likely be lost. Ask the recipient for the right address.</string>
+    <string name="chk_clipboard">The clipboard changed by itself</string>
+    <string name="chk_clipboard_do">An app may be replacing the addresses you copy. Don\'t paste: scan the recipient\'s QR code instead.</string>
+    <string name="chk_lookalike">Trap address: it imitates “%1$s”</string>
+    <string name="chk_lookalike_do">It starts and ends like an address you know, but it isn\'t the same one. It\'s a common scam. Check the whole address with the recipient.</string>
+    <string name="chk_hidden">Invisible characters removed</string>
+    <string name="chk_hidden_do">The pasted text held hidden characters. They were removed. Check the address with the recipient.</string>
+    <string name="chk_empty">No amount</string>
+    <string name="chk_empty_do">Type the amount to send.</string>
+    <string name="chk_balance">Not enough balance</string>
+    <string name="chk_balance_do">You have %1$s. Lower the amount.</string>
+    <string name="chk_reserve">Keep a little SOL for fees</string>
+    <string name="chk_reserve_do">Leave at least %1$s in your wallet to pay network fees.</string>
+    <string name="chk_no_fee_sol">Not enough SOL for fees</string>
+    <string name="chk_no_fee_sol_do">Each send costs less than a cent in SOL. Add a little SOL, then try again.</string>
+    <string name="chk_too_small_new">Amount too small for this address</string>
+    <string name="chk_too_small_new_do">A brand-new address must receive at least 0.001 SOL. Raise the amount a little.</string>
+    <string name="chk_limit_unpriced">Daily limit not applied</string>
+    <string name="chk_limit_unpriced_do">This token has no known price: the send limit can\'t count it.</string>
+    <string name="chk_limit">Daily limit exceeded</string>
+    <string name="chk_limit_do">You can still send %1$s today. You can change the limit in Security.</string>
+    <string name="chk_first">First send to this address</string>
+    <string name="chk_first_do">Check it with the recipient. If in doubt, send a small amount first.</string>
+    <string name="chk_half">More than half your balance</string>
+    <string name="chk_half_do">You\'re sending about %1$d%% of what you have. Take the time to check.</string>
+    <string name="chk_suspicious">Suspicious token</string>
+    <string name="chk_unknown_token">Unknown token</string>
+
+    <!-- Token and site safety (core/TokenSafety.kt) -->
+    <string name="safe_scam">This token is a known scam. Don\'t use it, and don\'t open any site it mentions.</string>
+    <string name="safe_reported">You reported this token. It no longer counts in your balance.</string>
+    <string name="safe_impersonates">This token pretends to be %1$s, but it isn\'t the real one. It\'s probably worthless.</string>
+    <string name="safe_lure">This token invites you to visit a website. That\'s the classic trap to empty a wallet: don\'t go to that site.</string>
+    <string name="safe_no_price">No known price for this token: its real value is unknown.</string>
+    <string name="safe_low_liquidity">Very little money trades on this token: its displayed price can be misleading.</string>
+    <string name="safe_generic_scam">This token looks like a scam.</string>
+    <string name="site_unreadable">This link can\'t be read. Don\'t open it.</string>
+    <string name="site_no_https">This link isn\'t secure (no https). Don\'t open it.</string>
+    <string name="site_blocked">This site is known for stealing wallets. Don\'t open it.</string>
+    <string name="site_imitates">This site imitates a well-known service\'s name without being the real one. Don\'t open it and don\'t connect your wallet.</string>
+    <string name="site_gifts">This site promises gifts or an “airdrop”. It\'s almost always a scam.</string>
+
+    <!-- Daily streak, goal and tip (core/Daily.kt) -->
+    <string name="streak_days">You\'ve checked your wallet %1$d days in a row.</string>
+    <string name="streak_hello">Good to see you today.</string>
+    <string name="goal_reach">Reach %1$s</string>
+    <string-array name="daily_facts">
+        <item>No one serious will ever ask for your secret phrase. Not support, not a friend, not Serein.</item>
+        <item>Before sending, compare the first 4 and last 4 characters of the address with the recipient.</item>
+        <item>A token you received without asking is often a trap. Don\'t go to the site it mentions.</item>
+        <item>Solana network fees usually cost less than a cent.</item>
+        <item>For a first send to someone, a small test amount avoids bad surprises.</item>
+        <item>Your secret phrase on paper, kept at home, beats a photo on your phone.</item>
+        <item>An app allowed to “spend your tokens” keeps that right until you take it back. Look in Security.</item>
+        <item>A price that climbs very fast can fall just as fast. There\'s no rush.</item>
+        <item>A sent transaction can\'t be undone. That\'s why Serein checks everything first.</item>
+        <item>SOL also pays the fees: always keep a little SOL in your wallet.</item>
+        <item>A link in a message promising an “airdrop” is almost always a scam.</item>
+        <item>Your Seeker keeps your keys in a secure chip: they never leave the phone.</item>
+    </string-array>
+
+    <!-- Activity lines (core/Activity.kt) -->
+    <string name="act_stake_out">SOL staked</string>
+    <string name="act_stake_in">SOL back from staking</string>
+    <string name="act_stake_end">SOL staking ended</string>
+    <string name="act_buy">Bought %1$s</string>
+    <string name="act_sell">Sold %1$s</string>
+    <string name="act_swap">Swap %1$s → %2$s</string>
+    <string name="act_received_from">Received %1$s from %2$s</string>
+    <string name="act_received">Received %1$s</string>
+    <string name="act_sent_to">Sent %1$s to %2$s</string>
+    <string name="act_sent">Sent %1$s</string>
+    <string name="act_failed">Failed operation</string>
+    <string name="act_app">Operation with an app</string>
+
+    <!-- Shared components (ui/Components.kt) -->
+    <string name="back">Back</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="cg_credit">Powered by CoinGecko API</string>
+    <string name="cg_open">Open CoinGecko\'s website</string>
+    <string name="updated_ago">Updated %1$s</string>
+
+    <!-- Lock, onboarding and tabs (ui/Root.kt) -->
+    <string name="lock_prompt">Unlock Serein</string>
+    <string name="lock_title">Serein is locked</string>
+    <string name="lock_use">Use your fingerprint or your phone\'s PIN.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_no_pin">Your phone no longer has a screen lock, so Serein can\'t protect itself. Add one in the phone\'s Settings.</string>
+    <string name="continue_">Continue</string>
+    <string name="onb_tagline">Your Solana money, safe and clear</string>
+    <string name="onb_keys">Your keys stay in your wallet (the Seed Vault on a Seeker). Serein never sees them.</string>
+    <string name="onb_checked">Every send is checked before it leaves, and you see plainly what goes out.</string>
+    <string name="onb_private">No ads, no tracking. No email or phone number asked.</string>
+    <string name="onb_start">Get started</string>
+    <string name="onb_link_title">Link your wallet</string>
+    <string name="onb_link_body">Your wallet will open (Seed Vault Wallet on the Seeker). Pick your account and sign in.</string>
+    <string name="onb_link_sign">Signing in only proves the wallet is yours: no funds move and it\'s free. Serein checks the signature on the phone.</string>
+    <string name="onb_link_read">Serein can read your balance and suggest operations.</string>
+    <string name="onb_link_nothing">Nothing leaves without your approval in the wallet.</string>
+    <string name="onb_link_waiting">Waiting for your wallet…</string>
+    <string name="onb_protect">Protect the app</string>
+    <string name="onb_linked">Wallet linked and verified: %1$s</string>
+    <string name="onb_lock">Lock with fingerprint or PIN</string>
+    <string name="onb_lock_when">Asked when opening and after 1 minute in the background.</string>
+    <string name="onb_lock_no_pin">First add a screen lock to the phone.</string>
+    <string name="onb_limit">Daily send limit</string>
+    <string name="onb_limit_why">Even with your phone, no one will be able to send more.</string>
+    <string name="limit_none">None</string>
+    <string name="onb_digest">Daily summary (optional)</string>
+    <string name="onb_digest_when">One calm notification at 9 a.m. Change it in Alerts.</string>
+    <string name="onb_go">Let\'s go</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_assets">Assets</string>
+    <string name="tab_activity">Activity</string>
+    <string name="tab_alerts">Alerts</string>
+    <string name="tab_security">Security</string>
+
+    <!-- Security checklist (ui/WalletModel.kt) -->
+    <string name="chk_backup_ok">Backup verified</string>
+    <string name="chk_backup_todo">Backup to verify</string>
+    <string name="chk_backup_ok_do">Your secret phrase is written down and checked.</string>
+    <string name="chk_backup_todo_do">Check your secret phrase: 2 minutes is enough.</string>
+    <string name="chk_lock">App lock</string>
+    <string name="chk_lock_no_pin">Your phone has no screen lock. Add one in Settings.</string>
+    <string name="chk_lock_on">Fingerprint or PIN asked, and again after 1 minute in the background.</string>
+    <string name="chk_lock_off">Off. Anyone with your phone can see your wallet.</string>
+    <string name="chk_send_limit">Send limit</string>
+    <string name="chk_send_limit_on">At most %1$s per day.</string>
+    <string name="chk_send_limit_off">No limit. A limit protects you if the phone is stolen.</string>
+    <string name="chk_perms">Apps allowed to spend</string>
+    <string name="chk_perms_none">No app can spend your tokens.</string>
+    <string name="chk_perms_one">1 open permission. Remove it if you no longer use it.</string>
+    <string name="chk_perms_many">%1$d open permissions. Remove the ones you no longer use.</string>
+
+    <!-- Home (ui/HomeScreen.kt) -->
+    <string name="home_badge_cd">Every signature happens in your wallet, through Seeker Connect</string>
+    <string name="home_total">Total balance</string>
+    <string name="home_total_cd">Total balance %1$s</string>
+    <string name="unknown_value">unknown</string>
+    <string name="home_24h">%1$s in 24 h</string>
+    <string name="home_reading">Reading your wallet…</string>
+    <string name="action_send">Send</string>
+    <string name="action_receive">Receive</string>
+    <string name="action_swap">Swap</string>
+    <string name="today">Today</string>
+    <string name="today_date_pattern">EEEE, MMM d</string>
+    <string name="home_sol_detail">See SOL details</string>
+    <string name="since_yesterday">" since yesterday"</string>
+    <string name="home_security">Security</string>
+    <string name="home_fix_this">Fix this</string>
+    <string name="home_see_security">See security</string>
+    <string name="home_todo">To do: %1$s</string>
+    <string name="home_all_good">All in order</string>
+    <string name="home_streak">Streak</string>
+    <string name="unit_day"> day</string>
+    <string name="unit_days"> days</string>
+    <string name="home_streak_calm">No pressure: nothing is lost if you stop</string>
+    <string name="home_hello">Good to see you today</string>
+    <string name="home_goal">Goal</string>
+    <string name="home_goal_of">Goal %1$s</string>
+    <string name="home_goal_edit">Change the goal</string>
+    <string name="home_goal_set">Set a goal</string>
+    <string name="pct_unit">%</string>
+    <string name="home_goal_reached">Reached. Well done!</string>
+    <string name="home_goal_left">%1$s to go</string>
+    <string name="home_goal_add">Set a savings goal</string>
+    <string name="todo_backup">check your backup</string>
+    <string name="todo_lock">turn on the lock</string>
+    <string name="todo_limit">set a send limit</string>
+    <string name="todo_perms">remove the permissions</string>
+    <string name="goal_title">Savings goal</string>
+    <string name="save">Save</string>
+    <string name="goal_remove">Remove the goal</string>
+    <string name="goal_question">What balance do you want to reach?</string>
+
+    <!-- Assets and token detail (ui/AssetsScreen.kt) -->
+    <string name="assets_total">Total</string>
+    <string name="assets_excluded">Not counted in your balance</string>
+    <string name="assets_excluded_why">Tokens with no reliable price, suspicious or reported. Never go to a site they mention.</string>
+    <string name="assets_tap_hint">Tap an asset to see its chart.</string>
+    <string name="assets_see">See %1$s</string>
+    <string name="badge_suspicious">Suspicious</string>
+    <string name="badge_unknown">Unknown</string>
+    <string name="asset_default">Asset</string>
+    <string name="asset_gone">This asset is no longer in your wallet.</string>
+    <string name="asset_no_chart">No chart: CoinGecko doesn\'t track this token.</string>
+    <string name="asset_unreport">Cancel the report</string>
+    <string name="asset_report">Report this token as a scam</string>
+    <string name="asset_report_why">A reported token no longer counts in your balance and is no longer offered when you send.</string>
+    <string name="asset_mint">Token address: %1$s</string>
+    <string name="asset_price">Price</string>
+    <string name="range_24h">24 h</string>
+    <string name="range_7d">7 d</string>
+    <string name="range_30d">30 d</string>
+    <string name="chart_loading">Loading the chart…</string>
+    <string name="chart_too_little">Not enough data for this period.</string>
+    <string name="chart_time_pattern_long">MMM d, HH:mm</string>
+    <string name="chart_period">Over the period: %1$s</string>
+    <string name="chart_low">Low: %1$s</string>
+    <string name="chart_high">High: %1$s</string>
+
+    <!-- Activity screen (ui/ActivityScreen.kt) -->
+    <string name="date_unknown">Unknown date</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="day_pattern">EEEE, MMMM d</string>
+    <string name="range_day_pattern">MMM d</string>
+    <string name="ops_one">1 operation</string>
+    <string name="ops_many">%1$d operations</string>
+    <string name="range_single">%1$s · on %2$s</string>
+    <string name="range_span">%1$s · %2$s to %3$s</string>
+    <string name="act_reading">Reading your history…</string>
+    <string name="act_empty">No operations yet.</string>
+    <string name="act_updating">Updating…</string>
+    <string name="act_older">Show older</string>
+    <string name="act_older_loading">Reading older transactions…</string>
+    <string name="act_history_start">That\'s the start of this wallet\'s history.</string>
+    <string name="act_usd_estimate">Dollar amounts are estimated at today\'s price.</string>
+    <string name="refresh">Refresh</string>
+    <string name="act_see_detail">See details</string>
+    <string name="act_failed_short">Failed</string>
+    <string name="act_dust">Unexpected tiny send: never reuse this address.</string>
+    <string name="act_detail">Details</string>
+    <string name="act_gone">This operation is no longer in the list.</string>
+    <string name="act_status">Status</string>
+    <string name="act_status_failed">Failed: nothing was transferred, only the fees were paid.</string>
+    <string name="act_status_ok">Succeeded</string>
+    <string name="act_date">Date</string>
+    <string name="act_date_at">%1$s at %2$s</string>
+    <string name="act_amount">Amount</string>
+    <string name="act_amount_today">≈ %1$s today</string>
+    <string name="act_fee">Network fee</string>
+    <string name="act_sent_by">Sent by</string>
+    <string name="act_recipient">Recipient</string>
+    <string name="act_contact_name">Name for the address book</string>
+    <string name="act_add_contact">Add to address book</string>
+    <string name="act_contact_added">Added to the address book</string>
+    <string name="act_id">Operation ID</string>
+    <string name="act_copy_id">Copy the ID</string>
+    <string name="act_id_label">ID</string>
+    <string name="act_solscan">See on Solscan</string>
+    <string name="copied">Copied</string>
+
+    <!-- Demo mode (demo/Demo.kt, ui/Root.kt) -->
+    <string name="demo_wallet_name">My Seeker</string>
+    <string name="demo_try">Try the demo wallet</string>
+    <string name="demo_try_why">A simulated wallet to explore every screen. Nothing is signed or sent.</string>
+    <string name="demo_banner">Demo mode · simulated wallet</string>
+    <string name="demo_exit">Exit</string>
+    <string name="demo_exit_cd">Leave the demo and link a real wallet</string>
+    <string name="demo_no_sign">Demo: in a real wallet, this is where your wallet app opens to sign. Nothing was signed or sent.</string>
+
+    <!-- Send flow (ui/SendFlow.kt) -->
+    <string name="send_qr_link">This QR code holds a link, not an address. Serein won\'t open it: ask for the wallet address.</string>
+    <string name="send_odd_check">Unusual check</string>
+    <string name="send_odd_check_do">More money would leave than planned. Nothing was sent. Close this screen and start again.</string>
+    <string name="send_done_ok">Send confirmed</string>
+    <string name="send_done_pending">Sent, waiting for confirmation</string>
+    <string name="send_done_going">Sent…</string>
+    <string name="send_done_line">%1$s to %2$s.</string>
+    <string name="send_confirming">The network is confirming…</string>
+    <string name="send_save_q">Save this address?</string>
+    <string name="send_contact_hint">Name (e.g. Mark)</string>
+    <string name="done">Done</string>
+    <string name="send_to_who">Who to?</string>
+    <string name="send_address_label">Solana address or .skr name</string>
+    <string name="paste">Paste</string>
+    <string name="scan">Scan</string>
+    <string name="send_clip_empty">The clipboard is empty</string>
+    <string name="send_clip_empty_do">Copy the recipient\'s address first, then tap Paste.</string>
+    <string name="send_qr_refused">QR code refused</string>
+    <string name="send_valid_address">Valid address</string>
+    <string name="next">Next</string>
+    <string name="address_book">Address book</string>
+    <string name="send_how_much">How much?</string>
+    <string name="send_for">For %1$s</string>
+    <string name="send_empty_wallet">Your wallet is empty for now.</string>
+    <string name="send_amount_usd">Amount in dollars</string>
+    <string name="send_amount_token">Amount in %1$s</string>
+    <string name="in_dollars">In dollars</string>
+    <string name="in_token">In %1$s</string>
+    <string name="send_no_price">No known price for this token</string>
+    <string name="send_type_number">Type a number, for example 0.5</string>
+    <string name="send_available">Available: %1$s</string>
+    <string name="send_check">Check the send</string>
+    <string name="send_checking">Serein is checking the address and simulating the send on the network…</string>
+    <string name="fee_under_cent">less than a cent</string>
+    <string name="send_review">Review</string>
+    <string name="send_you_send">You send</string>
+    <string name="send_to">To</string>
+    <string name="send_fee">Fee</string>
+    <string name="send_sim_ok">Checked on the network, without sending anything:</string>
+    <string name="send_sim_only">only %1$s and the fee will leave your wallet.</string>
+    <string name="send_sim_rent">Including %1$s to open the recipient\'s %2$s account (one time only).</string>
+    <string name="send_confirm_address">Confirm the address</string>
+    <string name="send_confirm_how">Ask the recipient for the first 4 and last 4 characters of their address. Tap the right answer.</string>
+    <string name="send_pick">Choose this answer</string>
+    <string name="send_address_ok">Address confirmed</string>
+    <string name="send_wrong_pick">That\'s not the address you entered</string>
+    <string name="send_wrong_pick_do">Check with the recipient before sending.</string>
+    <string name="send_ack">I\'ve read the warnings and want to send.</string>
+    <string name="send_with_wallet">Send with my wallet</string>
+    <string name="approve_in_wallet">Approve in your wallet app.</string>
+    <string name="send_edit_amount">Change the amount</string>
+
+    <!-- Swap screen (ui/SwapScreen.kt) -->
+    <string name="swap_none">No swap available for this amount</string>
+    <string name="swap_none_do">Try another amount or another token.</string>
+    <string name="swap_done_ok">Swap confirmed</string>
+    <string name="swap_done_pending">Swap sent, waiting for confirmation</string>
+    <string name="swap_give">I give</string>
+    <string name="swap_amount">Amount</string>
+    <string name="swap_receive">I receive</string>
+    <string name="swap_quoting">Getting the price…</string>
+    <string name="swap_price">Price</string>
+    <string name="swap_service_fee">Swap service fee</string>
+    <string name="swap_fee_none">None</string>
+    <string name="swap_fee_usually">usually less than a cent</string>
+    <string name="swap_impact">The price moves by %1$s because of the swap\'s size.</string>
+    <string name="swap_unknown_do">Check this token carefully before swapping.</string>
+    <string name="swap_check">Check the swap</string>
+    <string name="swap_odd_check_do">More money would leave than planned. Nothing was sent.</string>
+    <string name="swap_unseen">Arrival not checked</string>
+    <string name="swap_unseen_do">Serein couldn\'t see in advance what you will receive.</string>
+    <string name="swap_will_leave">Will leave: %1$s and the fees.</string>
+    <string name="swap_will_arrive">Will arrive: ≈ %1$s</string>
+    <string name="swap_with_wallet">Swap with my wallet</string>
+    <string name="swap_source">Prices from the Jupiter swap service.</string>
+
+    <!-- Security screen (ui/SecurityScreen.kt) -->
+    <string name="sec_all_ok">All good</string>
+    <string name="sec_fix_one">1 thing to fix</string>
+    <string name="sec_fix_many">%1$d things to fix</string>
+    <string name="sec_keys">Your keys stay in your wallet app (Seed Vault on the Seeker). Serein never sees them.</string>
+    <string name="sec_review">Review</string>
+    <string name="sec_verify">Check</string>
+    <string name="sec_lock_off_title">Turn off the lock</string>
+    <string name="sec_change">Change</string>
+    <string name="sec_perm_line">%1$s: %2$s</string>
+    <string name="sec_unlimited">unlimited amount</string>
+    <string name="sec_perm_app">Authorized app: %1$s</string>
+    <string name="sec_revoke">Remove this permission</string>
+    <string name="sec_linked">Linked wallet</string>
+    <string name="sec_wallet_default">Your wallet</string>
+    <string name="sec_unlink">Unlink this wallet from Serein</string>
+    <string name="sec_remove_contact">Remove %1$s</string>
+    <string name="sec_reported">Reported tokens</string>
+    <string name="sec_undo">Undo</string>
+    <string name="sec_privacy">Privacy</string>
+    <string name="priv_no_tracking">No ads, no tracking, no usage statistics sent.</string>
+    <string name="priv_no_personal">No email, phone number or location asked.</string>
+    <string name="priv_one_server">Encrypted connection to Serein\'s server, checked by its certificate. Only token logos load straight from CoinGecko.</string>
+    <string name="priv_screens">Screenshots blocked on sensitive screens.</string>
+    <string name="sec_hide_widget">Hide the amount in the widget</string>
+    <string name="open">Open</string>
+    <string name="sec_licences">Open-source licenses</string>
+    <string name="sec_revoke_q">Remove the permission?</string>
+    <string name="sec_remove">Remove</string>
+    <string name="sec_revoked">Permission removed</string>
+    <string name="sec_revoke_body">App %1$s will no longer be able to spend your %2$s. Your wallet app will ask you to approve. Network fee: less than a cent.</string>
+    <string name="sec_raise_title">Raise the send limit</string>
+    <string name="sec_unlink_q">Unlink this wallet?</string>
+    <string name="sec_unlink_do">Unlink</string>
+    <string name="sec_unlink_body">Serein will forget your address and ask your wallet app to stop recognizing it. Your money doesn\'t move: it stays in your wallet.</string>
+    <string name="check_ok_cd">Good</string>
+    <string name="check_todo_cd">To fix</string>
+    <string name="limit_title">Daily send limit</string>
+    <string name="limit_per_day">Amount per day</string>
+    <string name="limit_auth">Raising or removing the limit needs your fingerprint or PIN.</string>
+
+    <!-- Backup check (ui/BackupScreen.kt) -->
+    <string name="bk_title">Back up my wallet</string>
+    <string name="bk_ok">Backup checked</string>
+    <string name="bk_ok_line">Keep your paper somewhere safe, at home. You can run the check again any time.</string>
+    <string name="bk_again">Run the check again</string>
+    <string name="bk_why">Your secret phrase is the only way to recover your money if you lose your Seeker.</string>
+    <string name="bk_never_seen">It stays in the Seed Vault: Serein never sees it and will never ask you for it.</string>
+    <string name="bk_q">Have you copied your secret phrase on paper?</string>
+    <string name="bk_yes">Yes, I have it on paper</string>
+    <string name="bk_not_yet">Not yet</string>
+    <string name="bk_copy_now">Copy it now</string>
+    <string name="bk_open_sv">Open Seed Vault Wallet</string>
+    <string name="bk_no_sv">Seed Vault Wallet isn\'t on this phone: open the wallet app that holds your secret phrase.</string>
+    <string name="bk_done_check">Done, check it</string>
+    <string name="bk_check">Check</string>
+    <string name="bk_how_many">How many words does your phrase have?</string>
+    <string name="bk_words">%1$d words</string>
+    <string name="bk_look">On your paper, look at words:</string>
+    <string name="bk_number">No. %1$d</string>
+    <string name="bk_compare">Then open Seed Vault Wallet, show your secret phrase and compare these 3 words.</string>
+    <string name="bk_word_same">Word no. %1$d is the same</string>
+    <string name="bk_mismatch">Your paper doesn\'t match</string>
+    <string name="bk_mismatch_do">Copy the whole phrase again from Seed Vault Wallet, then run the check again.</string>
+    <string name="bk_all_same">The 3 words are the same</string>
+    <string name="bk_one_differs">One word is different</string>
+    <string name="bk_no_photo">Never a photo or a copy on the phone or in a cloud.</string>
+    <string name="bk_never_type">Never type your phrase on a site or in an app, even if asked.</string>
+    <string name="bk_nobody_asks">Nobody serious will ask for it. Not support, not Serein.</string>
+    <string-array name="bk_steps">
+        <item>Open Seed Vault Wallet.</item>
+        <item>Go to the settings, then show the secret phrase.</item>
+        <item>Copy each word in order, on paper, with its number.</item>
+        <item>Come back here to check.</item>
+    </string-array>
+
+    <!-- Alerts, Receive, Licences, QR -->
+    <string name="al_price_alerts">Price alerts</string>
+    <string name="al_current">Current price</string>
+    <string name="al_notify_if">Notify me if %1$s…</string>
+    <string name="al_custom">Other price, in dollars</string>
+    <string name="al_notify_above">Notify me if %1$s goes above %2$s</string>
+    <string name="al_notify_below">Notify me if %1$s drops below %2$s</string>
+    <string name="al_mine">My alerts</string>
+    <string name="al_line_above">%1$s above %2$s</string>
+    <string name="al_line_below">%1$s below %2$s</string>
+    <string name="al_triggered">Already notified</string>
+    <string name="al_waiting">Waiting</string>
+    <string name="al_rearm">Turn the alert back on</string>
+    <string name="al_delete">Delete the alert</string>
+    <string name="al_daily">Daily summary</string>
+    <string name="al_daily_toggle">At most one calm notification a day.</string>
+    <string name="al_daily_detail">Never urgent.</string>
+    <string name="al_hour">Time</string>
+    <string name="hour_short">%1$d:00</string>
+    <string name="al_create">Create this alert</string>
+    <string name="al_above">Goes above</string>
+    <string name="al_below">Drops below</string>
+    <string name="rc_show">Show this QR code or share your address.</string>
+    <string name="rc_your_address">Your address</string>
+    <string name="copy">Copy</string>
+    <string name="rc_clip_label">Solana address</string>
+    <string name="share">Share</string>
+    <string name="rc_share_title">Share my address</string>
+    <string name="rc_to_check">To check</string>
+    <string name="rc_compare">The sender compares the start and the end of the address.</string>
+    <string name="rc_solana_only">Only accept tokens from the Solana network at this address. From another network, they would be lost.</string>
+    <string name="lic_title">Licenses</string>
+    <string name="lic_intro">Serein is built with free software. Here are the libraries and fonts it contains, and their licenses as their authors provide them.</string>
+    <string name="qr_cd">QR code of your address</string>
+    <string name="qr_refused">Serein has no access to the camera. Allow it in the phone\'s Settings, or paste the address.</string>
+    <string name="qr_allow">Allow the camera to scan the QR code.</string>
+    <string name="qr_aim">Aim at the recipient\'s QR code.</string>
+
+    <!-- Notifications and widget (work/, widget/) -->
+    <string name="ntf_daily_desc">A calm summary of your wallet, at most once a day, at the time you choose.</string>
+    <string name="ntf_alerts_desc">When a price reaches the level you chose.</string>
+    <string name="ntf_daily_balance">Your balance: %1$s. Your daily summary is waiting.</string>
+    <string name="ntf_daily_balance_pct">Your balance: %1$s (%2$s in 24 h). Your daily summary is waiting.</string>
+    <string name="ntf_daily_plain">Your daily summary is waiting.</string>
+    <string name="ntf_alert_title">Price alert: %1$s</string>
+    <string name="ntf_alert_above">%1$s went above %2$s. Current price: %3$s.</string>
+    <string name="ntf_alert_below">%1$s dropped below %2$s. Current price: %3$s.</string>
+    <string name="wd_start">Open Serein to start</string>
+    <string name="wd_masked">$••••</string>
+    <string name="wd_hidden">Amount hidden</string>
+    <string name="send_skr_looking">Looking up %1$s on Solana…</string>
+    <string name="send_skr_missing">No wallet uses the name %1$s</string>
+    <string name="send_skr_missing_do">Check the spelling with the person, or ask for their address.</string>
+    <string name="send_skr_found">Seeker ID name, read on Solana: %1$s</string>
+    <string name="safe_not_listed">No market trades this token: its price is unknown.</string>
+    <string name="safe_low_volume">Almost nobody trades this token: its displayed price can be misleading.</string>
+    <string name="safe_concentrated">One wallet holds most of this token: its price can collapse at any moment.</string>
+    <string name="safe_honeypot">This token can be bought but not sold.</string>
+    <string name="mc_title">Market check</string>
+    <string name="mc_source">CoinGecko Onchain</string>
+    <string name="mc_loading">Checking its market…</string>
+    <string name="mc_score">Trust score</string>
+    <string name="mc_verified">Token info verified</string>
+    <string name="mc_liquidity">Money in its pools</string>
+    <string name="mc_volume">Traded in 24 h</string>
+    <string name="mc_holders">Holders</string>
+    <string name="mc_top10_fact">Held by the top 10</string>
+    <string name="mc_supply">Supply</string>
+    <string name="mc_supply_fixed">Fixed</string>
+    <string name="mc_supply_open">Creator can make more</string>
+    <string name="mc_freeze_fact">Freezing</string>
+    <string name="mc_freeze_no">No one can freeze it</string>
+    <string name="mc_freeze_yes">Creator can freeze it</string>
+    <string name="mc_not_listed_line">No pool CoinGecko tracks trades this token.</string>
+    <string name="mc_well_known">Well-known token: Serein knows its one real address.</string>
+    <string name="mc_all_clear">Nothing unusual in its market.</string>
+    <string name="mc_honeypot">Can be bought, not sold</string>
+    <string name="mc_honeypot_why">CoinGecko flags this token as a trap: once you hold it, you can\'t sell it.</string>
+    <string name="mc_not_listed">No market found</string>
+    <string name="mc_not_listed_why">No pool CoinGecko tracks trades this token. It has no real price and may be impossible to sell.</string>
+    <string name="mc_no_liquidity">Almost no money behind it</string>
+    <string name="mc_no_liquidity_why">Only %1$s in its pools: selling even a little can crash the price, or fail.</string>
+    <string name="mc_small_liquidity">Small market</string>
+    <string name="mc_small_liquidity_why">%1$s in its pools: a large sale moves the price a lot.</string>
+    <string name="mc_no_volume">Almost nobody trades it</string>
+    <string name="mc_no_volume_why">%1$s traded in the last 24 hours.</string>
+    <string name="mc_one_holder">One wallet holds %1$s</string>
+    <string name="mc_one_holder_why">If it sells, the price can collapse.</string>
+    <string name="mc_top10">10 wallets hold %1$s</string>
+    <string name="mc_top10_why">A few people control the supply and the price.</string>
+    <string name="mc_freeze">Its creator can freeze it</string>
+    <string name="mc_freeze_why">They could stop you from sending or selling your tokens.</string>
+    <string name="mc_mint">Its creator can make more</string>
+    <string name="mc_mint_why">New tokens can appear at any time and lower the value of yours.</string>
+    <string name="mc_low_score">Low trust score: %1$d/100</string>
+    <string name="mc_low_score_why">CoinGecko\'s score looks at its pools, trading, holders, age and public info.</string>
+    <string name="chart_onchain">From its trades on Solana (CoinGecko Onchain).</string>
+    <string name="swap_find_label">Name, symbol or token address</string>
+    <string name="swap_finding">Searching…</string>
+    <string name="swap_found_none">No token found with that name.</string>
+    <string name="swap_found_pools">%1$s in pools</string>
+    <string name="swap_found_volume">%1$s in 24 h</string>
+    <string name="swap_badge_known">Known token</string>
+    <string name="swap_badge_imitates">Imitates %1$s: can\'t be chosen</string>
+    <string name="swap_badge_thin">Not reviewed · little money behind it</string>
+    <string name="swap_badge_unreviewed">Not reviewed by Serein</string>
+    <string name="swap_not_token">This address isn\'t a token</string>
+    <string name="swap_not_token_do">Choose another result.</string>
+    <string name="swap_refused">Serein won\'t swap into this token</string>
+    <string name="swap_refused_why">Its market check says you could not sell it back. Choose another token.</string>
+    <string name="swap_accept_risk">I understand Serein hasn\'t reviewed this token and I could lose what I swap.</string>
+    <string name="al_onchain">Price from its trades on Solana (CoinGecko Onchain).</string>
+    <string name="swap_choose">Choose a token</string>
+    <string name="swap_pick_give">Token to give</string>
+    <string name="swap_pick_receive">Token to receive</string>
+    <string name="swap_mine">Your tokens</string>
+    <string name="swap_find_any">Pick one of your tokens, or type a name, a symbol or a token address to search every Solana token.</string>
+    <string name="swap_change_cd">Change the token</string>
+    <string name="swap_selected">Selected</string>
+    <string name="al_pick_title">Token to watch</string>
+    <string name="token_no_price">No price yet: can\'t be watched</string>
+    <string name="mc_traders">Wallets trading it (24 h)</string>
+    <string name="mc_buys_sells">Buys · sales (24 h)</string>
+    <string name="mc_first_trade">First traded</string>
+    <string name="mc_new_token">Brand-new token</string>
+    <string name="mc_new_token_why">It started trading only %1$s ago. Many scam tokens last just a few hours.</string>
+    <string name="mc_few_traders">Few wallets trade it</string>
+    <string name="mc_few_traders_why">Wallets that traded it in 24 h: %1$d. A handful of wallets can make the volume look bigger than it is.</string>
+    <string name="mc_no_sells">Nobody sold it in 24 h</string>
+    <string name="mc_no_sells_why">%1$d buys and not one sale: you might not be able to sell it back.</string>
+    <string name="pw_title">Lesser-known tokens</string>
+    <string name="pw_toggle">Warn me if money leaves one of them</string>
+    <string name="pw_detail">When the money in its pools falls by half within 24 h, often a sign its creators are taking it out. Checked about once an hour, from CoinGecko Onchain.</string>
+    <string name="pw_list">Watched: %1$s</string>
+    <string name="pw_none">None of your tokens needs this watch: well-known tokens and SOL are left out.</string>
+    <string name="ntf_pool_title">Money is leaving %1$s</string>
+    <string name="ntf_pool_text">The money in its pools went from %1$s to %2$s in less than 24 h. Check this token before you do anything with it.</string>
+    <string name="send_to_hidden">The address to confirm below</string>
+    <string name="demo_no_solscan">Demo: this operation is simulated, so it isn\'t on Solscan.</string>
+    <string name="al_delete_q">Delete this alert?</string>
+    <string name="al_delete_do">Delete</string>
+    <string name="sec_remove_contact_q">Remove this contact?</string>
+    <string name="sec_remove_contact_body">%1$s will no longer be in your address book.</string>
+    <string name="badge_reported">Reported by you</string>
+    <string name="badge_scam">Known scam</string>
+    <string name="lic_libraries">Libraries</string>
+    <string name="lic_fonts">Fonts</string>
+    <string name="lic_texts">Full license texts</string>
+    <string name="swap_vs_quote">Measured by the network check just now. The quote said ≈ %1$s; the final amount can still vary slightly.</string>
+</resources>

@@ -1,0 +1,41 @@
+package app.serein.wallet
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import app.serein.wallet.data.Market
+import app.serein.wallet.data.Operations
+import app.serein.wallet.data.PortfolioLoader
+import app.serein.wallet.data.Relay
+import app.serein.wallet.data.Rpc
+import app.serein.wallet.data.Store
+import app.serein.wallet.data.Swaps
+import app.serein.wallet.data.WalletLink
+import app.serein.wallet.security.AppLock
+import app.serein.wallet.work.Notifications
+
+/** Holds the app's few shared objects. No analytics, no crash reporter, no ad SDK: nothing leaves but what the screens ask for. */
+class SereinApp : Application() {
+    val store by lazy { Store(this) }
+    val relay by lazy { Relay(BuildConfig.RELAY_URL) }
+    val rpc by lazy { Rpc(relay) }
+    val market by lazy { Market(relay) }
+    val swaps by lazy { Swaps(relay) }
+    val loader by lazy { PortfolioLoader(rpc, market) }
+    val operations by lazy { Operations(rpc) }
+    val wallet by lazy { WalletLink(this, store) }
+
+    override fun onCreate() {
+        super.onCreate()
+        Notifications.createChannels(this)
+        AppLock.coldStart(store.lockEnabled && store.onboarded)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) = AppLock.wentToBackground()
+            override fun onStart(owner: LifecycleOwner) = AppLock.cameBack(store.lockEnabled && store.onboarded)
+        })
+    }
+}
+
+val Context.app: SereinApp get() = applicationContext as SereinApp

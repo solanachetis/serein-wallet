@@ -1,0 +1,16 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# Release signing key and its password: never commit.
+keystore/
+keystore.properties
+# Signed APKs ready for the store.
+dist/
+# Local build and tool caches.
+.kotlin/
+.wrangler/
+# Design-tool working files (not part of the app).
+.impeccable/

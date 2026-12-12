@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité — Serein</title>
+  <meta name="description" content="Ce que l'app Serein garde sur ton téléphone, ce qui passe par le réseau, et comment tout effacer.">
+  <meta name="theme-color" content="#101315">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Serein, accueil">Serein<span>.</span></a>
+      <nav aria-label="Pages">
+        <ul>
+          <li><a href="confidentialite.html" aria-current="page">Confidentialité</a></li>
+          <li><a href="conditions.html">Conditions</a></li>
+          <li><a href="./#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="doc">
+    <div class="wrap">
+      <p class="tag">Vie privée</p>
+      <h1>Politique de confidentialité</h1>
+      <p class="updated">En vigueur depuis le 9 décembre 2026. Elle concerne l'app Android Serein et ce site.</p>
+
+      <div class="summary">
+        <p class="caption">En bref</p>
+        <ul>
+          <li>Pas de compte, pas d'email, pas de numéro de téléphone.</li>
+          <li>Ta phrase secrète et tes clés restent dans le Seed Vault du Seeker. Serein ne les voit jamais.</li>
+          <li>Ce que Serein retient reste sur ton téléphone. Le serveur relais de Serein n'enregistre rien.</li>
+          <li>Pas de publicité, pas de statistiques d'usage, pas de rapport de plantage, rien de revendu.</li>
+          <li>Désinstaller Serein efface tout ce qu'il a gardé.</li>
+        </ul>
+      </div>
+
+      <h2>Qui est responsable</h2>
+      <p>Serein est publié par un développeur indépendant, joignable à <a href="mailto:solanachetis@gmail.com">solanachetis@gmail.com</a> pour toute question sur tes données.</p>
+
+      <h2>Ce que Serein garde sur ton téléphone</h2>
+      <p>Ces informations restent dans le stockage privé de l'app, sur ton téléphone. La sauvegarde automatique d'Android est désactivée pour Serein : elles ne partent pas dans le cloud.</p>
+      <ul>
+        <li><strong>L'adresse publique de ton wallet</strong> et le nom du wallet relié.</li>
+        <li><strong>Le jeton de session</strong> que ton wallet donne à Serein pour ne pas te redemander l'accès à chaque fois. Ce n'est pas une clé : il ne permet pas de signer à ta place.</li>
+        <li><strong>Tes derniers soldes et ton historique</strong>, pour les afficher tout de suite à l'ouverture.</li>
+        <li><strong>Ton carnet d'adresses</strong> : les noms que tu donnes à des adresses.</li>
+        <li><strong>Tes alertes de prix</strong>, tes réglages (verrouillage, limite d'envoi, rappel du jour, widget) et les jetons que tu as signalés.</li>
+        <li><strong>Le total envoyé aujourd'hui</strong>, en dollars, pour faire respecter ta limite par jour.</li>
+      </ul>
+
+      <h2>Ce que Serein ne voit jamais</h2>
+      <ul>
+        <li><strong>Ta phrase secrète et tes clés privées</strong> : elles restent dans le Seed Vault. Chaque signature se fait dans ton wallet, pas dans Serein.</li>
+        <li><strong>Ton empreinte</strong> : c'est Android qui la vérifie. Serein reçoit seulement « oui » ou « non ».</li>
+        <li><strong>Les images de la caméra</strong> : elle sert seulement à lire un QR code, sur le téléphone. Aucune image n'est enregistrée ni envoyée.</li>
+      </ul>
+
+      <h2>Ce qui passe par le réseau</h2>
+      <p>Pour lire tes soldes, vérifier un envoi ou préparer un échange, Serein interroge un serveur relais. Ce relais est hébergé par Cloudflare. Il transmet la demande au bon service et renvoie la réponse.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Service</th><th scope="col">Ce qu'il reçoit</th><th scope="col">Pourquoi</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Helius</td><td data-label="Ce qu'il reçoit">L'adresse publique de ton wallet, les opérations à vérifier ou à envoyer.</td><td data-label="Pourquoi">Lire le réseau Solana et y envoyer les opérations que tu as signées.</td></tr>
+          <tr><td>CoinGecko</td><td data-label="Ce qu'il reçoit">Les jetons dont il faut le prix ou le graphique.</td><td data-label="Pourquoi">Afficher les prix en dollars et les alertes.</td></tr>
+          <tr><td>Jupiter</td><td data-label="Ce qu'il reçoit">L'adresse publique de ton wallet, les jetons et le montant d'un échange, puis l'échange signé.</td><td data-label="Pourquoi">Trouver un prix d'échange et l'exécuter, seulement quand tu échanges.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Le relais n'enregistre rien.</strong> Il n'a ni base de données ni journal des adresses. Ton adresse IP sert seulement à limiter les abus : elle est gardée en mémoire une minute au plus, puis oubliée. Comme tout hébergeur, Cloudflare voit passer les connexions pour faire fonctionner et protéger le service.</p>
+      <p><strong>Les logos des jetons</strong> sont chargés directement depuis les serveurs d'images de CoinGecko, qui voient alors l'adresse IP de ton téléphone, comme n'importe quel site.</p>
+      <p><strong>En arrière-plan</strong>, Serein demande les prix de tes alertes environ toutes les 15 minutes, et relit ton solde une fois par jour si tu as activé le rappel du jour. Les notifications sont calculées sur ton téléphone.</p>
+      <p><strong>La blockchain Solana est publique.</strong> Tout envoi, reçu ou échange y est visible par tous, pour toujours. Personne, ni Serein ni personne d'autre, ne peut l'effacer.</p>
+      <p>Le bouton « Voir sur Solscan » ouvre le site Solscan dans ton navigateur, seulement si tu le touches. Ce site a sa propre politique de confidentialité.</p>
+
+      <h2>Les autorisations Android</h2>
+      <ul>
+        <li><strong>Internet et état du réseau</strong> : parler au relais et savoir si tu es en ligne.</li>
+        <li><strong>Caméra</strong> (facultative) : scanner le QR code d'une adresse.</li>
+        <li><strong>Notifications</strong> : tes alertes de prix et ton rappel du jour, si tu les actives.</li>
+        <li><strong>Biométrie</strong> : déverrouiller l'app avec ton empreinte ou ton code.</li>
+      </ul>
+
+      <h2>Effacer tes données</h2>
+      <ul>
+        <li><strong>Délier le wallet</strong> (Sécurité, puis « Délier ce wallet de Serein ») efface l'adresse, la session, les soldes et l'historique gardés.</li>
+        <li><strong>Désinstaller Serein</strong>, ou Paramètres Android, puis Applis, Serein, Stockage, Effacer les données : tout ce que Serein a gardé disparaît.</li>
+        <li>Il n'y a rien à effacer de notre côté : aucun serveur de Serein ne garde tes données.</li>
+      </ul>
+
+      <h2>Tes droits</h2>
+      <p>Tu peux demander à savoir ce qui te concerne, le faire corriger ou effacer, en écrivant à <a href="mailto:solanachetis@gmail.com">solanachetis@gmail.com</a>. Comme Serein ne garde rien sur un serveur, la réponse sera en général : rien. Tu peux aussi saisir l'autorité de protection des données de ton pays.</p>
+
+      <h2>Ce site</h2>
+      <p>Ce site n'utilise ni cookie, ni outil de mesure d'audience, ni police ou script venus d'ailleurs. Il est hébergé par Cloudflare, qui voit passer les connexions comme tout hébergeur.</p>
+
+      <h2>Âge</h2>
+      <p>Serein s'adresse aux adultes. Il n'est pas fait pour les moins de 18 ans.</p>
+
+      <h2>Changements</h2>
+      <p>Si cette politique change, la nouvelle version sera publiée sur cette page avec sa date.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="./">Serein<span>.</span></a>
+        <p>Une question ? Écris à <a href="mailto:solanachetis@gmail.com">solanachetis@gmail.com</a>.</p>
+      </div>
+      <ul>
+        <li><a href="confidentialite.html">Politique de confidentialité</a></li>
+        <li><a href="conditions.html">Conditions d'utilisation</a></li>
+        <li><a href="mailto:solanachetis@gmail.com">Support</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
