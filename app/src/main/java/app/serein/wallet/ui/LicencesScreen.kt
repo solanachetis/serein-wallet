@@ -29,6 +29,7 @@ private val Libraries = listOf(
     Part("multimult, kBorsh", "Funkatronics", APACHE),
     Part("salkt", "Funkatronics", MIT),
     Part("ZXing", "ZXing authors", APACHE),
+    Part("zxing-cpp", "zxing-cpp authors", APACHE),
     Part("buffer", "DitchOoM", APACHE),
     Part("nv-websocket-client", "Neo Visionaries", APACHE),
     Part("JetBrains Annotations, JSpecify, AutoValue Annotations", "JetBrains, JSpecify, Google", APACHE),

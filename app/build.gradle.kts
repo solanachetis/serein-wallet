@@ -110,7 +110,8 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
-    implementation(libs.zxing.core)
+    implementation(libs.zxing.core) // draws the Receive QR code
+    implementation(libs.zxing.cpp) // reads QR codes from the camera, including dotted and white-on-black ones
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     // Every connection and signature goes through Seeker Connect (Mobile Wallet Adapter underneath):
