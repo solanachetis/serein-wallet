@@ -182,10 +182,16 @@ test("the Worker routes, refuses foreign origins and hides missing keys", async 
   const health = await worker.fetch(new Request("https://relay.example/health"), env);
   assert.equal(health.status, 200);
   assert.equal(((await health.json()) as { configured: boolean }).configured, false);
-  const market = await worker.fetch(new Request(`https://relay.example/api/market?kind=check&mint=${SKR}`), env);
+  const app = { headers: { origin: "https://relay.example" } };
+  const market = await worker.fetch(new Request(`https://relay.example/api/market?kind=check&mint=${SKR}`, app), env);
   assert.equal(market.status, 503);
-  const bad = await worker.fetch(new Request("https://relay.example/api/market?kind=nope"), env);
+  const bad = await worker.fetch(new Request("https://relay.example/api/market?kind=nope", app), env);
   assert.equal(bad.status, 400);
+  // Market data is only for the app, like the other routes.
+  const foreign = await worker.fetch(new Request(`https://relay.example/api/market?kind=check&mint=${SKR}`), env);
+  assert.equal(foreign.status, 403);
+  const evil = await worker.fetch(new Request(`https://relay.example/api/market?kind=check&mint=${SKR}`, { headers: { origin: "https://evil.example" } }), env);
+  assert.equal(evil.status, 403);
   const rpc = await worker.fetch(new Request("https://relay.example/api/rpc", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }), env);
   assert.equal(rpc.status, 403);
   const method = await worker.fetch(

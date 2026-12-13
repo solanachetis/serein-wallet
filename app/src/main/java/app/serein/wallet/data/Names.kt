@@ -16,7 +16,8 @@ object SkrNames {
     private val NAME_HOUSE_PROGRAM = SolanaPublicKey.from("NH3uX6FtVE2fNREAioP7hm5RaozotZxeL6khU1EHx51")
     private const val TLD = ".skr"
     private val ZERO = ByteArray(32)
-    private val NAME = Regex("^[\\p{Ll}\\p{Nd}_-]{1,63}\\.skr$")
+    // Plain letters, digits, "_" and "-" only: a letter of another alphabet could imitate someone else's name.
+    private val NAME = Regex("^[a-z0-9_-]{1,63}\\.skr$")
 
     /** "Lea.SKR " → "lea"; null when the text is not a .skr name. */
     fun label(raw: String): String? {

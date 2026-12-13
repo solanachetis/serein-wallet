@@ -105,9 +105,11 @@ class PortfolioTest {
     }
 
     @Test fun scamTokenIsNotCountedAndOpenPermissionIsFound() {
-        var first = true
+        // Only the first token-account call (Token) answers with accounts. The calls run on several threads at
+        // once, so "first" is taken atomically: a plain flag let both calls answer, now and then (USDC twice).
+        val first = java.util.concurrent.atomic.AtomicBoolean(true)
         val fake = FakeRelay(
-            rpc = { m -> if (m == "getTokenAccountsByOwner" && !first) tokenAccounts() else { if (m == "getTokenAccountsByOwner") first = false; rpcAnswers(m) } },
+            rpc = { m -> if (m == "getTokenAccountsByOwner" && !first.getAndSet(false)) tokenAccounts() else rpcAnswers(m) },
             market = { """{"tokens":[{"mint":"${Programs.WSOL_MINT}","symbol":"SOL","priceUsd":100,"change24hPct":10},{"mint":"$USDC","symbol":"USDC","priceUsd":1,"liquidityUsd":1e9},{"mint":"$FAKE_USDC","symbol":"USDC","priceUsd":1,"liquidityUsd":5e5}],"cachedAt":1000}""" },
         )
         val relay = Relay("https://r", fake)
@@ -145,6 +147,9 @@ class SkrNamesTest {
         assertEquals(null, SkrNames.label("lea.sol"))
         assertEquals(null, SkrNames.label(".skr"))
         assertEquals(null, SkrNames.label("le a.skr"))
+        // Only plain letters: a Cyrillic "а" could pass for someone else's "a".
+        assertEquals(null, SkrNames.label("lе\u0430.skr"))
+        assertEquals(null, SkrNames.label("léa.skr"))
         assertEquals(null, SkrNames.label(OWNER))
     }
 

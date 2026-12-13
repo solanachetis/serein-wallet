@@ -3,7 +3,7 @@
  * Jupiter) out of the APK, trims answers to what the app shows, and stores nothing: no accounts,
  * no database, no logs of addresses. Per-IP request counts live in memory for one minute.
  */
-import { clientIp, json, rateLimit } from "./http.ts";
+import { clientIp, json, rateLimit, sameOrigin } from "./http.ts";
 import { handleMarket } from "./market.ts";
 import { handleRpc } from "./rpc.ts";
 import { handleSwap } from "./swap.ts";
@@ -22,6 +22,8 @@ export default {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === "/api/market" && request.method === "GET") {
+        // Like the other routes: only the app, which sends the relay's own address as Origin.
+        if (!sameOrigin(request)) return json({ error: "Forbidden origin." }, 403);
         const rl = rateLimit(`market:${clientIp(request)}`, 60, 60_000);
         return await handleMarket(request, env.COINGECKO_API_KEY?.trim(), rl.allowed, rl.retryAfterSec);
       }

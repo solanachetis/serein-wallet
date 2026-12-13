@@ -266,6 +266,27 @@ class TokenSafetyTest {
         assertNotNull(TokenSafety.siteWarning("https://jup-ag.app/claim"))
         assertNotNull(TokenSafety.siteWarning("https://seeker-airdrop.com"))
         assertNotNull(TokenSafety.siteWarning("https://free-drop.xyz"))
+        // Serein's own site is the real one; its name elsewhere is not.
+        assertNull(TokenSafety.siteWarning("https://serein.men"))
+        assertTrue(TokenSafety.isRealSite("https://serein.men/"))
+        assertEquals(Txt(R.string.site_imitates), TokenSafety.siteWarning("https://serein-wallet.app"))
+        // Look-alike letters, encoded or not.
+        assertEquals(Txt(R.string.site_lookalike), TokenSafety.siteWarning("https://xn--jup-0bd.ag"))
+        assertEquals(Txt(R.string.site_lookalike), TokenSafety.siteWarning("https://app.xn--80ak6aa92e.com"))
+    }
+
+    @Test fun disguisedSymbols() {
+        // "$USDC", "U.S.D.C", wide letters, an invisible space, a Cyrillic "Ѕ": all read as USDC to the eye.
+        listOf("\$USDC", "U.S.D.C", "ＵＳＤＣ", "US\u200BDC", "U\u0405DC", "usdc").forEach { sym ->
+            val v = TokenSafety.verdict(B, sym, "Coin", 1.0, 1e6)
+            assertEquals(sym, TokenTrust.SUSPICIOUS, v.trust)
+            assertEquals(sym, TokenWhy.IMPERSONATES, v.why)
+        }
+        // Latin mixed with Cyrillic, whatever the word.
+        assertEquals(TokenWhy.IMPERSONATES, TokenSafety.verdict(B, "B\u041ENK", "Coin", 1.0, 1e6).why)
+        // A plain new name, or one wholly in another alphabet, is not an imitation.
+        assertEquals(TokenTrust.KNOWN, TokenSafety.verdict(B, "ABC", "Abc", 2.0, 50_000.0).trust)
+        assertEquals(TokenTrust.KNOWN, TokenSafety.verdict(B, "\u041F\u0415\u041F\u042D", "Coin", 2.0, 50_000.0).trust)
     }
 }
 

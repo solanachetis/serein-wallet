@@ -90,8 +90,34 @@ object TokenSafety {
         "GcWRWosocdUrJQ88RW3wTGC5y5EXqNxFUmCPe1LktprZ",
     )
 
-    /** Names only the real token may use. */
-    private val RESERVED = KNOWN.values.map { it.uppercase() }.toSet() + setOf("WSOL", "SOLANA", "USD", "USDC.E", "PYUSD", "SEEKER")
+    /** Letters of other alphabets that look like Latin capitals: "UЅDC" with a Cyrillic Ѕ. */
+    private val LOOKALIKES = mapOf(
+        'А' to 'A', 'В' to 'B', 'С' to 'C', 'Е' to 'E', 'Н' to 'H', 'І' to 'I', 'Ј' to 'J', 'К' to 'K', 'М' to 'M',
+        'О' to 'O', 'Р' to 'P', 'Ѕ' to 'S', 'Т' to 'T', 'Х' to 'X', 'У' to 'Y', 'Ү' to 'Y', 'Ԁ' to 'D', 'Ԛ' to 'Q', 'Ԝ' to 'W',
+        'Α' to 'A', 'Β' to 'B', 'Ε' to 'E', 'Ζ' to 'Z', 'Η' to 'H', 'Ι' to 'I', 'Κ' to 'K', 'Μ' to 'M', 'Ν' to 'N',
+        'Ο' to 'O', 'Ρ' to 'P', 'Τ' to 'T', 'Υ' to 'Y', 'Χ' to 'X',
+    )
+
+    /**
+     * A symbol as it reads to the eye: wide letters made plain, look-alike letters of other alphabets made Latin,
+     * and nothing but letters and digits left ("$USDC", "U.S.D.C", "USDC" with an invisible space: all "USDC").
+     */
+    internal fun plainSymbol(symbol: String): String =
+        java.text.Normalizer.normalize(symbol, java.text.Normalizer.Form.NFKC).uppercase(java.util.Locale.ROOT)
+            .map { LOOKALIKES[it] ?: it }.filter { it.isLetterOrDigit() }.joinToString("")
+
+    /**
+     * Names only the real token may use, written plain (see [plainSymbol]). Declared after the
+     * look-alike letters: an object's fields are set up from top to bottom.
+     */
+    private val RESERVED = (KNOWN.values + listOf("WSOL", "SOLANA", "USD", "USDC.E", "PYUSD", "SEEKER")).map { plainSymbol(it) }.toSet()
+
+    /** Latin letters mixed with Cyrillic or Greek ones in one symbol: no real token does that. */
+    private fun mixesAlphabets(symbol: String): Boolean {
+        val scripts = symbol.filter { it.isLetter() }.map { Character.UnicodeScript.of(it.code) }.toSet()
+        return Character.UnicodeScript.LATIN in scripts &&
+            (Character.UnicodeScript.CYRILLIC in scripts || Character.UnicodeScript.GREEK in scripts)
+    }
 
     /** Words scam tokens use to lure people to a website. */
     private val LURES = Regex("(airdrop|claim|reward|bonus|visit|voucher|gift|\\.com|\\.io|\\.xyz|\\.app|https?:|www\\.|t\\.me)", RegexOption.IGNORE_CASE)
@@ -110,8 +136,8 @@ object TokenSafety {
         if (mint in BLOCKED) return TokenVerdict(TokenTrust.BLOCKED, TokenWhy.SCAM)
         if (mint in reported) return TokenVerdict(TokenTrust.BLOCKED, TokenWhy.REPORTED)
         if (mint in KNOWN) return TokenVerdict(TokenTrust.KNOWN)
-        val sym = symbol?.trim()?.uppercase().orEmpty()
-        if (sym in RESERVED) {
+        val sym = plainSymbol(symbol.orEmpty())
+        if (sym.isNotEmpty() && (sym in RESERVED || mixesAlphabets(symbol.orEmpty()))) {
             return TokenVerdict(TokenTrust.SUSPICIOUS, TokenWhy.IMPERSONATES, sym)
         }
         if (LURES.containsMatchIn(symbol.orEmpty()) || LURES.containsMatchIn(name.orEmpty())) {
@@ -208,7 +234,7 @@ object TokenSafety {
     }
 
     /** Sites people mean to visit, and the lookalikes scammers register. */
-    private val REAL_SITES = listOf("solanamobile.com", "solana.com", "jup.ag", "phantom.com", "phantom.app", "solflare.com", "coingecko.com", "solscan.io", "magiceden.io", "tensor.trade")
+    private val REAL_SITES = listOf("serein.men", "solanamobile.com", "solana.com", "jup.ag", "phantom.com", "phantom.app", "solflare.com", "coingecko.com", "solscan.io", "magiceden.io", "tensor.trade")
     val BLOCKED_SITES: Set<String> = setOf("solana-mobile.app", "seeker-airdrop.com", "jup-ag.app", "phantom-wallet.app")
 
     /** The official site of a well-known Solana name, over https: "jup.ag", "app.phantom.com". */
@@ -224,9 +250,11 @@ object TokenSafety {
             ?: return Txt(R.string.site_unreadable)
         if (!url.trim().startsWith("https://", ignoreCase = true)) return Txt(R.string.site_no_https)
         if (host in BLOCKED_SITES) return Txt(R.string.site_blocked)
+        // Letters of other alphabets, written as-is or encoded ("xn--"): a look-alike of another address.
+        if (host.any { it.code > 127 } || host.split('.').any { it.startsWith("xn--") }) return Txt(R.string.site_lookalike)
         if (REAL_SITES.any { host == it || host.endsWith(".$it") }) return null
         // Same brand word on another domain: "jup-ag.app", "solanamobile-claim.com".
-        val brands = listOf("solana", "seeker", "jup", "phantom", "solflare", "coingecko", "solscan", "magiceden", "tensor")
+        val brands = listOf("serein", "solana", "seeker", "jup", "phantom", "solflare", "coingecko", "solscan", "magiceden", "tensor")
         if (brands.any { host.contains(it) }) return Txt(R.string.site_imitates)
         if (Regex("airdrop|claim|reward|bonus|gift|free|drop").containsMatchIn(host)) return Txt(R.string.site_gifts)
         return null

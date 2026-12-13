@@ -459,24 +459,16 @@
 
     <!-- Alerts, Receive, Licences, QR -->
     <string name="al_price_alerts">Price alerts</string>
-    <string name="al_current">Current price</string>
-    <string name="al_notify_if">Notify me if %1$s…</string>
     <string name="al_custom">Other price, in dollars</string>
     <string name="al_mine">My alerts</string>
     <string name="al_line_above">%1$s above %2$s</string>
     <string name="al_line_below">%1$s below %2$s</string>
-    <string name="al_triggered">Already notified</string>
     <string name="al_waiting">Waiting</string>
     <string name="al_rearm">Turn the alert back on</string>
     <string name="al_delete">Delete the alert</string>
     <string name="al_daily">Daily summary</string>
-    <string name="al_daily_toggle">At most one calm notification a day.</string>
-    <string name="al_daily_detail">Never urgent.</string>
-    <string name="al_hour">Time</string>
     <string name="hour_short">%1$d:00</string>
     <string name="al_create">Create this alert</string>
-    <string name="al_above">Goes above</string>
-    <string name="al_below">Drops below</string>
     <string name="rc_show">Show this QR code or share your address.</string>
     <string name="rc_your_address">Your address</string>
     <string name="copy">Copy</string>
@@ -794,4 +786,5 @@
     <string name="err_unchecked_do">The network didn\'t report on every account. Nothing was signed: try again in a moment.</string>
     <string name="err_hands_over">This would give someone else a hold on your tokens</string>
     <string name="err_hands_over_do">It changes who can spend, move or close one of your token accounts. Don\'t sign it.</string>
+    <string name="site_lookalike">This address uses letters from another alphabet to look like a site it isn\'t. Don\'t open it.</string>
 </resources>

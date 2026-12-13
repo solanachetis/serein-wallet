@@ -10,17 +10,5 @@
         "47:1C:5F:2C:2F:9B:07:5F:7E:22:9C:D2:C4:DC:99:45:34:92:AA:B3:1A:DD:C6:E7:B6:12:68:3D:99:AE:26:B6"
       ]
     }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "app.serein.wallet.debug",
-      "sha256_cert_fingerprints": [
-        "0D:04:21:56:5D:34:1B:7B:B4:30:2C:F4:1D:1E:FD:DD:A8:0F:CD:29:A7:0D:9B:B7:A1:64:41:74:F2:57:64:5D"
-      ]
-    }
   }
 ]

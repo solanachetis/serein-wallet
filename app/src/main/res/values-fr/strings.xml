@@ -454,24 +454,16 @@
 
     <!-- Alerts, Receive, Licences, QR -->
     <string name="al_price_alerts">Alertes de prix</string>
-    <string name="al_current">Prix actuel</string>
-    <string name="al_notify_if">Me prévenir si %1$s…</string>
     <string name="al_custom">Autre prix, en dollars</string>
     <string name="al_mine">Mes alertes</string>
     <string name="al_line_above">%1$s dépasse %2$s</string>
     <string name="al_line_below">%1$s descend sous %2$s</string>
-    <string name="al_triggered">Déjà prévenu</string>
     <string name="al_waiting">En attente</string>
     <string name="al_rearm">Réactiver l\'alerte</string>
     <string name="al_delete">Supprimer l\'alerte</string>
     <string name="al_daily">Résumé du jour</string>
-    <string name="al_daily_toggle">Une notification calme par jour au plus.</string>
-    <string name="al_daily_detail">Jamais d\'urgence.</string>
-    <string name="al_hour">Heure</string>
     <string name="hour_short">%1$d h</string>
     <string name="al_create">Créer cette alerte</string>
-    <string name="al_above">Dépasse</string>
-    <string name="al_below">Descend sous</string>
     <string name="rc_show">Montre ce QR code ou partage ton adresse.</string>
     <string name="rc_your_address">Ton adresse</string>
     <string name="copy">Copier</string>
@@ -789,4 +781,5 @@
     <string name="err_unchecked_do">Le réseau n\'a pas répondu pour tous les comptes. Rien n\'a été signé : réessaie dans un instant.</string>
     <string name="err_hands_over">Ceci donnerait à quelqu\'un d\'autre la main sur tes jetons</string>
     <string name="err_hands_over_do">Ça change qui peut dépenser, déplacer ou fermer un de tes comptes de jetons. Ne signe pas.</string>
+    <string name="site_lookalike">Cette adresse utilise des lettres d\'un autre alphabet pour ressembler à un site qu\'elle n\'est pas. Ne l\'ouvre pas.</string>
 </resources>
