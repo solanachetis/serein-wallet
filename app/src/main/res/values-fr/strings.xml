@@ -785,4 +785,8 @@
     <string name="onb_link_nothing_t">Tu approuves chaque opération</string>
     <string name="onb_link_via">Connexion via Seeker Connect · Mobile Wallet Adapter</string>
     <string name="onb_notif_off">Les notifications de Serein sont coupées. Tu pourras les autoriser plus tard dans les Réglages du téléphone.</string>
+    <string name="err_unchecked">Serein n\'a pas pu vérifier cette opération</string>
+    <string name="err_unchecked_do">Le réseau n\'a pas répondu pour tous les comptes. Rien n\'a été signé : réessaie dans un instant.</string>
+    <string name="err_hands_over">Ceci donnerait à quelqu\'un d\'autre la main sur tes jetons</string>
+    <string name="err_hands_over_do">Ça change qui peut dépenser, déplacer ou fermer un de tes comptes de jetons. Ne signe pas.</string>
 </resources>

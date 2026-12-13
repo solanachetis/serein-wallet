@@ -29,9 +29,11 @@ data class TokenAccount(
     val decimals: Int,
     val delegate: String?,
     val delegatedUnits: BigInteger,
+    val closeAuthority: String? = null,
 )
 
-data class SimResult(val err: String?, val logs: List<String>, val lamports: List<Long?>, val data: List<ByteArray?>)
+/** [complete]: the network reported on every account asked for (an account that doesn't exist counts, as null). */
+data class SimResult(val err: String?, val logs: List<String>, val lamports: List<Long?>, val data: List<ByteArray?>, val complete: Boolean = true)
 
 data class SigInfo(val signature: String, val blockTime: Long?, val failed: Boolean)
 
@@ -100,6 +102,7 @@ class Rpc(private val relay: Relay) {
                     decimals = amount["decimals"].lng?.toInt() ?: 0,
                     delegate = info["delegate"].str,
                     delegatedUnits = info["delegatedAmount"]["amount"].str?.toBigIntegerOrNull() ?: BigInteger.ZERO,
+                    closeAuthority = info["closeAuthority"].str,
                 )
             }
         }
@@ -188,6 +191,7 @@ class Rpc(private val relay: Relay) {
         return SimResult(
             err = err,
             logs = logs,
+            complete = accounts.size == addresses.size,
             lamports = addresses.indices.map { accounts.getOrNull(it)?.get("lamports")?.lng },
             data = addresses.indices.map { i ->
                 accounts.getOrNull(i)?.get("data")?.arr?.firstOrNull()?.str?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }

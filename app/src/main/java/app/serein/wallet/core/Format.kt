@@ -140,8 +140,11 @@ object Fmt {
             t.contains(',') -> {
                 val parts = t.split(',')
                 when {
-                    !french && parts.drop(1).all { it.length == 3 } -> t.replace(",", "")
+                    // One comma is a decimal mark, whatever the language: "0,005" is 0.005, never 5. A phone's
+                    // number pad often only has a comma, and a typed amount may err small, never 1,000 times too big.
                     parts.size == 2 -> t.replace(',', '.')
+                    // Thousands only when unmistakable: "1,000,000".
+                    parts[0].length in 1..3 && !parts[0].startsWith("0") && parts.drop(1).all { it.length == 3 } -> t.replace(",", "")
                     else -> return null
                 }
             }
@@ -164,7 +167,14 @@ object Fmt {
 }
 
 /** Converts a token amount to its smallest unit (lamports for SOL), without floating-point drift. */
-fun toBaseUnits(amount: Double, decimals: Int): Long =
-    BigDecimal(amount.toString()).movePointRight(decimals).setScale(0, RoundingMode.DOWN).toLong()
+/**
+ * [amount] in the token's smallest units. An amount too big to be written on 64 bits is more than any balance:
+ * it is refused as such, never cut down silently into another number.
+ */
+fun toBaseUnits(amount: Double, decimals: Int): Long = try {
+    BigDecimal(amount.toString()).movePointRight(decimals).setScale(0, RoundingMode.DOWN).longValueExact()
+} catch (_: ArithmeticException) {
+    throw Messages.INSUFFICIENT
+}
 
 fun fromBaseUnits(units: Long, decimals: Int): Double = BigDecimal(units).movePointLeft(decimals).toDouble()

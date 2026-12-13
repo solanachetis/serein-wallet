@@ -118,9 +118,25 @@ class FormatEnglishTest {
     @Test fun typedAmountsInEnglish() {
         assertEquals(0.5, Fmt.parseAmount("0.5")!!, 0.0)
         assertEquals(1000.25, Fmt.parseAmount("1,000.25")!!, 1e-9)
-        assertEquals(1000.0, Fmt.parseAmount("1,000")!!, 0.0)
         assertEquals(0.5, Fmt.parseAmount("0,5")!!, 0.0) // a French habit still works
         assertNull(Fmt.parseAmount("1,2,3"))
+        // A single comma is a decimal mark: never read 1,000 times too big.
+        assertEquals(0.005, Fmt.parseAmount("0,005")!!, 0.0)
+        assertEquals(0.25, Fmt.parseAmount("0,250")!!, 0.0)
+        assertEquals(1.5, Fmt.parseAmount("1,500")!!, 0.0)
+        assertEquals(1.0, Fmt.parseAmount("1,000")!!, 0.0)
+        // Thousands only when unmistakable.
+        assertEquals(1_000_000.0, Fmt.parseAmount("1,000,000")!!, 0.0)
+        assertNull(Fmt.parseAmount("0,000,001"))
+    }
+
+    @Test fun hugeAmountsAreRefusedNotCut() {
+        try {
+            toBaseUnits(1e11, 9) // 10^20 units: more than 64 bits hold
+            org.junit.Assert.fail("expected a refusal")
+        } catch (e: UserMessage) {
+            assertEquals(Messages.INSUFFICIENT, e)
+        }
     }
 
     @Test fun backInATextField() {
@@ -332,6 +348,37 @@ class SimulationTest {
         val ch = SimulationReader.changes(1_000_000_000, 999_995_000, w, listOf(data))
         assertEquals(-0.000005, ch.first { it.mint == Programs.WSOL_MINT }.amount, 1e-12)
         assertEquals(-2.5, ch.first { it.mint == USDC }.amount, 1e-12)
+    }
+
+    @Test fun walletClosedMeansAllSolLeft() {
+        // No wallet account after the simulation: emptied to zero and closed.
+        val ch = SimulationReader.changes(2_000_000_000, null, emptyList(), emptyList())
+        assertEquals(-2.0, ch.first { it.mint == Programs.WSOL_MINT }.amount, 1e-12)
+    }
+
+    private fun tokenAccount(owner: String, delegate: String? = null, delegated: Long = 0, close: String? = null): ByteArray {
+        val d = ByteArray(165)
+        com.solana.publickey.SolanaPublicKey.from(owner).bytes.copyInto(d, 32)
+        delegate?.let { d[72] = 1; com.solana.publickey.SolanaPublicKey.from(it).bytes.copyInto(d, 76) }
+        for (i in 0 until 8) d[121 + i] = (delegated ushr (8 * i)).toByte()
+        close?.let { d[129] = 1; com.solana.publickey.SolanaPublicKey.from(it).bytes.copyInto(d, 133) }
+        return d
+    }
+
+    @Test fun handingTokensOverIsSeen() {
+        val w = listOf(WatchedAccount("acc", USDC, 6, 5_000_000))
+        // Unchanged: still the wallet's, nobody else can act on it.
+        assertTrue(SimulationReader.handedOver(A, w, listOf(tokenAccount(A))).isEmpty())
+        // Closed or never opened.
+        assertTrue(SimulationReader.handedOver(A, w, listOf(null)).isEmpty())
+        // A new owner, a new permission to spend, a new right to close: all seen.
+        assertEquals(listOf(USDC), SimulationReader.handedOver(A, w, listOf(tokenAccount(B))))
+        assertEquals(listOf(USDC), SimulationReader.handedOver(A, w, listOf(tokenAccount(A, delegate = B, delegated = 1))))
+        assertEquals(listOf(USDC), SimulationReader.handedOver(A, w, listOf(tokenAccount(A, close = B))))
+        // A permission that was already there and doesn't grow is not new.
+        val given = listOf(WatchedAccount("acc", USDC, 6, 5_000_000, delegate = B, delegatedUnits = java.math.BigInteger.valueOf(100)))
+        assertTrue(SimulationReader.handedOver(A, given, listOf(tokenAccount(A, delegate = B, delegated = 100))).isEmpty())
+        assertEquals(listOf(USDC), SimulationReader.handedOver(A, given, listOf(tokenAccount(A, delegate = B, delegated = 101))))
     }
 }
 

@@ -37,6 +37,8 @@ object Messages {
     val REFUSED = UserMessage(R.string.err_refused, R.string.err_refused_do)
     val NOT_CONFIRMED = UserMessage(R.string.err_not_confirmed, R.string.err_not_confirmed_do)
     val UNKNOWN = UserMessage(R.string.err_unknown, R.string.err_unknown_do)
+    val UNCHECKED = UserMessage(R.string.err_unchecked, R.string.err_unchecked_do)
+    val HANDS_OVER = UserMessage(R.string.err_hands_over, R.string.err_hands_over_do)
 
     /** Any failure, turned into words for people. Never shows a technical message. */
     fun of(t: Throwable): UserMessage = when (t) {

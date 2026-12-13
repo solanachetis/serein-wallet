@@ -60,7 +60,7 @@ class Operations(private val rpc: Rpc) {
      */
     suspend fun preview(owner: String, transaction: ByteArray, extraMints: List<Pair<String, String>> = emptyList()): Preview = withContext(Dispatchers.IO) {
         val (lamports, accounts) = rpc.balanceAndTokens(owner)
-        val watched = accounts.map { WatchedAccount(it.address, it.mint, it.decimals, it.units) }.toMutableList()
+        val watched = accounts.map { WatchedAccount(it.address, it.mint, it.decimals, it.units, it.delegate, it.delegatedUnits, it.closeAuthority) }.toMutableList()
         for ((mint, program) in extraMints) {
             if (accounts.any { it.mint == mint }) continue
             val ata = associatedTokenAddress(SolanaPublicKey.from(owner), SolanaPublicKey.from(mint), SolanaPublicKey.from(program)).base58()
@@ -77,7 +77,11 @@ class Operations(private val rpc: Rpc) {
         val sim = rpc.simulate(transaction, listOf(owner) + limited.map { it.address })
         val fee = runCatching { rpc.feeForMessage(messageOf(transaction)) }.getOrNull() ?: 5_000L
         if (sim.err != null) return@withContext Preview(emptyList(), fee, Messages.ofSimulation(sim.err, sim.logs))
+        // Without a report on every account, nothing can be checked: nothing is signed.
+        if (!sim.complete) return@withContext Preview(emptyList(), fee, Messages.UNCHECKED)
         val changes = SimulationReader.changes(lamports, sim.lamports.firstOrNull(), limited, sim.data.drop(1))
+        // A transaction that gives someone else a hold on a token account is refused, even if no balance moves.
+        if (SimulationReader.handedOver(owner, limited, sim.data.drop(1)).isNotEmpty()) return@withContext Preview(changes, fee, Messages.HANDS_OVER)
         Preview(changes, fee, null)
     }
 

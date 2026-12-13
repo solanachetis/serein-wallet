@@ -790,4 +790,8 @@
     <string name="onb_link_nothing_t">You approve every move</string>
     <string name="onb_link_via">Connects through Seeker Connect · Mobile Wallet Adapter</string>
     <string name="onb_notif_off">Notifications are off for Serein. You can allow them later in the phone\'s settings.</string>
+    <string name="err_unchecked">Serein couldn\'t check this operation</string>
+    <string name="err_unchecked_do">The network didn\'t report on every account. Nothing was signed: try again in a moment.</string>
+    <string name="err_hands_over">This would give someone else a hold on your tokens</string>
+    <string name="err_hands_over_do">It changes who can spend, move or close one of your token accounts. Don\'t sign it.</string>
 </resources>
