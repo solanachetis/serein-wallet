@@ -14,9 +14,9 @@ import kotlin.math.abs
  * English: "$1,234.56", "0.13 SOL", "+1.5%".
  */
 object Fmt {
-    /** Set by tests; the phone's language otherwise. Read on every call, so a language change applies at once. */
+    /** Set by tests. The app is in English only, so it formats in English whatever the phone's language. */
     var locale: Locale? = null
-    private val french: Boolean get() = (locale ?: Locale.getDefault()).language == "fr"
+    private val french: Boolean get() = locale?.language == "fr"
 
     private const val NNBSP = ' '
     private const val NBSP = ' '

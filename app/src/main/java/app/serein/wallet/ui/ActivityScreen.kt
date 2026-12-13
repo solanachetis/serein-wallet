@@ -7,6 +7,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.ui.unit.sp
+import app.serein.wallet.core.ActivityTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,7 +63,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import app.serein.wallet.SereinApp
 
 private fun ActivityLine.icon(): ImageVector = when (kind) {
     ActivityKind.SENT -> Icons.Filled.ArrowUpward
@@ -75,16 +82,16 @@ private fun dayLabel(ctx: Context, t: Long?): String {
     return when (d) {
         today -> ctx.getString(R.string.today)
         today.minusDays(1) -> ctx.getString(R.string.yesterday)
-        else -> d.format(DateTimeFormatter.ofPattern(ctx.getString(R.string.day_pattern), Locale.getDefault())).replaceFirstChar { it.uppercase() }
+        else -> d.format(DateTimeFormatter.ofPattern(ctx.getString(R.string.day_pattern), SereinApp.LOCALE)).replaceFirstChar { it.uppercase() }
     }
 }
 
 private fun time(t: Long?): String = t?.let {
-    Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
+    Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm", SereinApp.LOCALE))
 } ?: ""
 
 /** Today's dollar value of the asset that moved: an estimate, said as such. */
-private fun WalletModel.approxUsd(l: ActivityLine): Double? {
+internal fun WalletModel.approxUsd(l: ActivityLine): Double? {
     val mint = l.mint ?: return null
     val h = snapshot?.holdings?.firstOrNull { it.mint == mint && (it.counted || it.isSol) } ?: return null
     return h.priceUsd?.let { it * l.quantity }
@@ -94,7 +101,7 @@ private fun WalletModel.approxUsd(l: ActivityLine): Double? {
 private fun rangeLabel(ctx: Context, lines: List<ActivityLine>): String? {
     val days = lines.mapNotNull { it.blockTime }.map { Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).toLocalDate() }
     if (days.isEmpty()) return null
-    val f = DateTimeFormatter.ofPattern(ctx.getString(R.string.range_day_pattern), Locale.getDefault())
+    val f = DateTimeFormatter.ofPattern(ctx.getString(R.string.range_day_pattern), SereinApp.LOCALE)
     val count = if (lines.size == 1) ctx.getString(R.string.ops_one) else ctx.getString(R.string.ops_many, lines.size)
     val from = days.min()
     val to = days.max()
@@ -102,10 +109,40 @@ private fun rangeLabel(ctx: Context, lines: List<ActivityLine>): String? {
     else ctx.getString(R.string.range_span, count, from.format(f), to.format(f))
 }
 
+/** The quick filters over the list. */
+private enum class ActFilter(@androidx.annotation.StringRes val label: Int) {
+    ALL(R.string.act_f_all), IN(R.string.act_f_in), OUT(R.string.act_f_out), SWAPS(R.string.act_f_swaps);
+
+    fun keeps(l: ActivityLine): Boolean = when (this) {
+        ALL -> true
+        IN -> l.kind == ActivityKind.RECEIVED
+        OUT -> l.kind == ActivityKind.SENT
+        SWAPS -> l.kind == ActivityKind.SWAP || l.kind == ActivityKind.BUY || l.kind == ActivityKind.SELL
+    }
+}
+
+/** A tiny transfer from an unknown address: often there to slip a lookalike address into the history. */
+private fun WalletModel.isDust(l: ActivityLine, known: Map<String, String>): Boolean {
+    if (l.kind != ActivityKind.RECEIVED || l.counterparty == null || l.counterparty in known) return false
+    return (approxUsd(l) ?: 0.0) < 0.01
+}
+
+/** A short title: the amount is already on the line under it. */
+private fun ActivityLine.shortTitle(): app.serein.wallet.core.Txt = when {
+    titleKey == ActivityTitle.SENT_TO && titleArgs.size >= 2 -> app.serein.wallet.core.Txt(R.string.act_short_sent_to, titleArgs[1])
+    titleKey == ActivityTitle.RECEIVED_FROM && titleArgs.size >= 2 -> app.serein.wallet.core.Txt(R.string.act_short_received_from, titleArgs[1])
+    titleKey == ActivityTitle.SENT -> app.serein.wallet.core.Txt(R.string.act_short_sent)
+    titleKey == ActivityTitle.RECEIVED -> app.serein.wallet.core.Txt(R.string.act_short_received)
+    else -> title
+}
+
 @Composable
 fun ActivityScreen(model: WalletModel) {
     val ctx = LocalContext.current
     LocalConfiguration.current
+    var filter by remember { mutableStateOf(ActFilter.ALL) }
+    var showDust by remember { mutableStateOf(false) }
+    val known = remember(model.contacts, model.demo) { model.knownNames() }
     ScreenColumn {
         Header(stringResource(R.string.tab_activity))
         rangeLabel(ctx, model.activity)?.let {
@@ -117,12 +154,50 @@ fun ActivityScreen(model: WalletModel) {
             else if (model.activityError == null) Text(stringResource(R.string.act_empty), style = MaterialTheme.typography.bodyLarge)
         }
         if (model.activityLoading && model.activity.isNotEmpty()) Busy(stringResource(R.string.act_updating))
-        model.activity.groupBy { dayLabel(ctx, it.blockTime) }.forEach { (day, lines) ->
+        val (dust, clean) = model.activity.partition { model.isDust(it, known) }
+        if (model.activity.isNotEmpty()) {
+            MonthCard(model, clean)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ActFilter.entries.forEach { f -> Choice(stringResource(f.label), selected = filter == f, onClick = { filter = f }) }
+            }
+        }
+        val shown = clean.filter { filter.keeps(it) }
+        if (model.activity.isNotEmpty() && shown.isEmpty()) {
+            Text(stringResource(R.string.act_f_none), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        shown.groupBy { dayLabel(ctx, it.blockTime) }.forEach { (day, lines) ->
             SectionTitle(day, modifier = Modifier.padding(top = 6.dp))
             Panel {
                 lines.forEachIndexed { i, l ->
                     if (i > 0) PanelDivider(inset = 70.dp)
                     ActivityRow(model, l)
+                }
+            }
+        }
+        // Tiny transfers from unknown addresses: kept out of the list, folded in one warning line.
+        if (dust.isNotEmpty() && (filter == ActFilter.ALL || filter == ActFilter.IN)) {
+            val x = LocalExtra.current
+            Row(
+                Modifier.fillMaxWidth().clip(Shape).border(1.dp, x.warn.copy(alpha = 0.5f), Shape).background(x.warn.copy(alpha = 0.08f))
+                    .clickable(onClickLabel = stringResource(if (showDust) R.string.assets_hide else R.string.assets_show)) { showDust = !showDust }
+                    .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = x.warn, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (dust.size == 1) stringResource(R.string.act_dust_one) else stringResource(R.string.act_dust_many, dust.size),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(stringResource(R.string.act_dust_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(stringResource(if (showDust) R.string.assets_hide else R.string.assets_show).uppercase(uiLocale()), style = MaterialTheme.typography.labelLarge, color = x.accentText)
+            }
+            if (showDust) Panel {
+                dust.forEachIndexed { i, l ->
+                    if (i > 0) PanelDivider(inset = 70.dp)
+                    ActivityRow(model, l, dust = true)
                 }
             }
         }
@@ -147,11 +222,53 @@ fun ActivityScreen(model: WalletModel) {
     }
 }
 
+/** This month in three figures: received, sent and network fees, in today's dollars. */
 @Composable
-private fun ActivityRow(model: WalletModel, l: ActivityLine) {
+private fun MonthCard(model: WalletModel, lines: List<ActivityLine>) {
+    val x = LocalExtra.current
+    val zone = ZoneId.systemDefault()
+    val now = LocalDate.now()
+    val month = lines.filter { l ->
+        !l.failed && l.blockTime?.let { Instant.ofEpochSecond(it).atZone(zone).toLocalDate().let { d -> d.year == now.year && d.month == now.month } } == true
+    }
+    val received = month.filter { it.kind == ActivityKind.RECEIVED }.sumOf { model.approxUsd(it) ?: 0.0 }
+    val sent = month.filter { it.kind == ActivityKind.SENT }.sumOf { model.approxUsd(it) ?: 0.0 }
+    // The fee is paid by whoever signs: not counted on what others sent to this wallet.
+    val solPrice = model.snapshot?.holding(app.serein.wallet.core.Programs.WSOL_MINT)?.priceUsd
+    val fees = solPrice?.let { p -> month.filter { it.kind != ActivityKind.RECEIVED }.sumOf { it.feeLamports / 1e9 } * p }
+    // The list may not reach the first day of the month yet: then the figures cover what is listed.
+    val oldest = model.activity.mapNotNull { it.blockTime }.minOrNull()?.let { Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }
+    val partial = !model.demo && model.activityMore && oldest != null && oldest.year == now.year && oldest.month == now.month && oldest.dayOfMonth > 1
+    val monthName = now.format(DateTimeFormatter.ofPattern("LLLL", uiLocale()))
+    Card {
+        Text(stringResource(R.string.act_month, monthName).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Street mode or the eye: amounts hidden here too.
+            val m = model.masked
+            MonthFigure(if (m) MASK_USD else "+" + Fmt.usd(received), stringResource(R.string.act_month_in), x.positive, Modifier.weight(1f))
+            MonthFigure(if (m) MASK_USD else "−" + Fmt.usd(sent), stringResource(R.string.act_month_out), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+            MonthFigure(fees?.let { Fmt.usd(it) } ?: "—", stringResource(R.string.act_month_fees), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
+        }
+        if (partial) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.act_month_partial), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun MonthFigure(value: String, label: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        FitText(value, MaterialTheme.typography.headlineSmall.copy(color = color), min = 14.sp)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ActivityRow(model: WalletModel, l: ActivityLine, dust: Boolean = false) {
     val x = LocalExtra.current
     val usd = model.approxUsd(l)
-    val dust = l.kind == ActivityKind.RECEIVED && l.counterparty != null && l.counterparty !in model.knownNames() && (usd ?: 0.0) < 0.01
     Row(
         Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.act_see_detail)) { model.open(Route.Tx(l.signature)) }
             .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -162,31 +279,31 @@ private fun ActivityRow(model: WalletModel, l: ActivityLine) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Text(l.title.text(), style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (usd != null && usd >= 0.01) {
-                    Spacer(Modifier.width(12.dp))
-                    // A swap changes one asset for another: its value gets no sign and no green.
-                    val swap = l.kind == ActivityKind.SWAP
-                    Text(
-                        (if (swap) "" else if (l.positive) "+" else "−") + Fmt.usd(usd), style = MaterialTheme.typography.titleMedium, maxLines = 1,
-                        color = if (l.positive && !swap) x.positive else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    listOfNotNull(time(l.blockTime), if (l.failed) stringResource(R.string.act_failed_short) else null).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium, color = if (l.failed) x.negative else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    l.amount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f),
-                )
-            }
+            Text(l.shortTitle().text(), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(
+                    time(l.blockTime).takeIf { it.isNotEmpty() },
+                    l.amount.trimStart('+', '−', '-').takeIf { it.isNotEmpty() }?.let { if (model.masked) MASK else it },
+                    if (l.failed) stringResource(R.string.act_failed_short) else null,
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium, color = if (l.failed) x.negative else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
             if (dust) Text(stringResource(R.string.act_dust), style = MaterialTheme.typography.bodyMedium, color = x.warn)
         }
+        Spacer(Modifier.width(12.dp))
+        // A swap changes one asset for another: its value gets no sign and no green.
+        val swap = l.kind == ActivityKind.SWAP
+        val sign = if (swap) "" else if (l.positive) "+" else "−"
+        Text(
+            when {
+                model.masked -> MASK_USD
+                usd != null && usd >= 0.01 -> sign + Fmt.usd(usd)
+                else -> l.amount.ifEmpty { "—" }
+            },
+            style = MaterialTheme.typography.titleMedium, maxLines = 1,
+            color = if (l.positive && !swap) x.positive else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -203,12 +320,16 @@ fun TxScreen(model: WalletModel, signature: String) {
             Text(stringResource(R.string.act_gone), style = MaterialTheme.typography.bodyLarge)
             return@ScreenColumn
         }
-        Text(l.title.text(), style = MaterialTheme.typography.headlineSmall)
+        // The full title says the amount: the short one when amounts are hidden.
+        Text((if (model.masked) l.shortTitle() else l.title).text(), style = MaterialTheme.typography.headlineSmall)
         val usd = model.approxUsd(l)
         Card {
             Fact(stringResource(R.string.act_status), stringResource(if (l.failed) R.string.act_status_failed else R.string.act_status_ok))
             l.blockTime?.let { Fact(stringResource(R.string.act_date), stringResource(R.string.act_date_at, dayLabel(ctx, it), time(it))) }
-            if (l.amount.isNotEmpty()) Fact(stringResource(R.string.act_amount), l.amount + (usd?.let { "\n" + stringResource(R.string.act_amount_today, Fmt.usd(it)) } ?: ""))
+            if (l.amount.isNotEmpty()) Fact(
+                stringResource(R.string.act_amount),
+                if (model.masked) MASK else l.amount + (usd?.let { "\n" + stringResource(R.string.act_amount_today, Fmt.usd(it)) } ?: ""),
+            )
             Fact(stringResource(R.string.act_fee), Fmt.token(l.feeLamports / 1e9, "SOL"))
         }
         l.counterparty?.let { who ->

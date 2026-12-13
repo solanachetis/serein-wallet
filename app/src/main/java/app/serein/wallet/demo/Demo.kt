@@ -48,6 +48,7 @@ object Demo {
 
     val contacts = listOf(Contact("Léa", LEA), Contact("Marc", MARC))
     val alerts = listOf(
+        PriceAlert(3, "solana", "SOL", above = true, targetUsd = 60.0, triggered = true, triggeredAt = System.currentTimeMillis() - 2 * 3_600_000L),
         PriceAlert(1, "solana", "SOL", above = true, targetUsd = 70.0),
         PriceAlert(2, "solana", "SOL", above = false, targetUsd = 55.0),
     )

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentPaste
@@ -90,14 +91,16 @@ private class Prepared(
 )
 
 @Composable
-fun SendFlow(model: WalletModel) {
+fun SendFlow(model: WalletModel, to: String? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val sender = LocalWalletHost.current
     val snap = model.snapshot
-    var step by remember { mutableStateOf(1) }
-    var raw by remember { mutableStateOf("") }
-    var recipient by remember { mutableStateOf<Recipient?>(null) }
+    // From "Send quickly to…" on Home: the contact is already the recipient, the flow opens on the amount.
+    val preset = remember(to) { to?.let { AddressInput.parse(it) } }
+    var step by remember { mutableStateOf(if (preset != null) 2 else 1) }
+    var raw by remember { mutableStateOf(if (preset != null) to.orEmpty() else "") }
+    var recipient by remember { mutableStateOf(preset) }
     var clipboardChanged by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
     var qrWarning by remember { mutableStateOf<Txt?>(null) }
@@ -188,7 +191,7 @@ fun SendFlow(model: WalletModel) {
                     owner = owner, recipient = r, recipientKind = kind, symbol = h.symbol, isSol = h.isSol,
                     amount = amount, amountUsd = usd, tokenBalance = h.amount, solBalance = snap?.solAmount ?: 0.0,
                     walletTotalUsd = snap?.totalUsd ?: 0.0, known = known, verdict = h.verdict,
-                    sentTodayUsd = model.sentTodayUsd(), dailyLimitUsd = model.dailyLimit, clipboardChanged = clipboardChanged,
+                    sentTodayUsd = model.sentTodayUsd(), dailyLimitUsd = model.effectiveLimit, clipboardChanged = clipboardChanged,
                 )
                 val warnings = SendChecks.run(draft).toMutableList()
                 var preview: Preview? = null
@@ -221,6 +224,8 @@ fun SendFlow(model: WalletModel) {
     fun send() {
         // The demo wallet can never sign or send: it says so where the wallet would open.
         if (model.demo) { demoTried = true; return }
+        // Paused from the Security screen: nothing leaves, whatever the screen shows.
+        if (model.sendsPaused) return
         val p = prepared ?: return
         val owner = model.owner ?: return
         scope.launch {
@@ -278,6 +283,10 @@ fun SendFlow(model: WalletModel) {
             return@ScreenColumn
         }
 
+        if (model.sendsPaused) {
+            PausedBox(model)
+            return@ScreenColumn
+        }
         StepBars(step)
         error?.let { ErrorBox(it) }
         LaunchedEffect(skrLabel) {
@@ -570,4 +579,14 @@ private fun ConfirmStep(
     if (demoTried) InfoLine(stringResource(R.string.demo_no_sign))
     if (busy) Text(stringResource(R.string.approve_in_wallet), style = MaterialTheme.typography.bodyMedium)
     SecondaryButton(stringResource(R.string.send_edit_amount), onClick = onEdit, enabled = !busy)
+}
+
+/** Sends and swaps are paused (Security screen): says so, and leads there to open them again. */
+@Composable
+fun PausedBox(model: WalletModel) {
+    WarningBox(Warning(Severity.STOP, Txt(R.string.pause_on_title), Txt(R.string.pause_on_why)))
+    SecondaryButton(stringResource(R.string.pause_go_security), icon = Icons.Filled.Shield, onClick = {
+        model.stack.clear()
+        model.tab = Tab.SECURITY
+    })
 }

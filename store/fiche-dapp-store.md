@@ -1,4 +1,4 @@
-# Fiche Solana dApp Store — Serein 1.0.0
+# Fiche Solana dApp Store — Serein 1.1.0
 
 Tout ce qu'il faut recopier dans le portail https://publish.solanamobile.com.
 Site en ligne depuis le 2026-12-09 sur Cloudflare Pages (projet `serein-wallet`). Pour le mettre à jour : `wrangler pages deploy site --project-name serein-wallet --branch main` depuis la racine du projet.
@@ -9,7 +9,7 @@ Site en ligne depuis le 2026-12-09 sur Cloudflare Pages (projet `serein-wallet`)
 |---|---|
 | Nom de l'app (≤ 25) | Serein |
 | Nom du paquet Android | `app.serein.wallet` (ne pourra jamais changer) |
-| Version | 1.0.0 (versionCode 1) |
+| Version | 1.1.0 (versionCode 2) |
 | Android minimum | 12 (API 31) |
 | Langue | Français |
 | Catégorie | Finance |
@@ -19,9 +19,9 @@ Site en ligne depuis le 2026-12-09 sur Cloudflare Pages (projet `serein-wallet`)
 
 | Champ | Valeur |
 |---|---|
-| Site de l'app | https://serein-wallet.pages.dev |
-| Politique de confidentialité | https://serein-wallet.pages.dev/confidentialite |
-| Conditions d'utilisation | https://serein-wallet.pages.dev/conditions |
+| Site de l'app | https://serein.men |
+| Politique de confidentialité | https://serein.men/confidentialite |
+| Conditions d'utilisation | https://serein.men/conditions |
 | Email de support | solanachetis@gmail.com |
 | Email de contact | solanachetis@gmail.com |
 
@@ -53,7 +53,7 @@ Pas de compte, pas d'email, pas de publicité, pas de statistiques d'usage. Sere
 
 Serein est une app indépendante. Les prix viennent de CoinGecko et les échanges passent par Jupiter. Rien dans Serein n'est un conseil financier.
 
-## Nouveautés de la version 1.0.0
+## Nouveautés de la version 1.1.0
 
 Première version de Serein : envoyer, recevoir et échanger avec une vérification sur le réseau avant chaque signature, jetons d'arnaque écartés, limite d'envoi par jour, alertes de prix et widget.
 

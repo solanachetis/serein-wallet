@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The languages Serein speaks, offered in the phone's per-app language setting. English is the default. -->
+<!-- Serein speaks English only. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
-    <locale android:name="fr" />
 </locale-config>

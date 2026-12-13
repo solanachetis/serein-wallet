@@ -9,6 +9,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +84,8 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
     var watched by remember { mutableStateOf<Watched?>(null) }
     var picking by remember { mutableStateOf(false) }
     var custom by remember { mutableStateOf("") }
+    var showCustom by remember { mutableStateOf(false) }
+    var showFollowed by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     // The alert waiting for the person to confirm its deletion: one touch on the bin is not enough.
     var deleting by remember { mutableStateOf<PriceAlert?>(null) }
@@ -91,6 +99,7 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
     fun watch(w: Watched) {
         watched = w
         custom = ""
+        showCustom = false
         picking = false
     }
 
@@ -108,110 +117,171 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
             return@ScreenColumn
         }
         Header(stringResource(R.string.tab_alerts))
-        SectionTitle(stringResource(R.string.al_price_alerts))
-        val coin = watched
-        Card {
-            TokenButton(coin?.symbol, coin?.name, coin?.image, stringResource(R.string.swap_choose)) { picking = true }
-            if (coin != null) {
-                Spacer(Modifier.height(16.dp))
-                // A token in the wallet keeps the price of the last refresh; another keeps the one found by search.
-                val price = model.snapshot?.holding(coin.mint)?.priceUsd ?: coin.price
-                Column(Modifier.semantics(mergeDescendants = true) {}) {
-                    Text(stringResource(R.string.al_current).uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FitText(Fmt.price(price), MaterialTheme.typography.displaySmall, min = 24.sp)
-                    if (coin.coinId == null) Text(stringResource(R.string.al_onchain), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        // 1. The watch on the money behind lesser-known tokens: Serein's own protection, first.
+        val x = LocalExtra.current
+        Card(Modifier.border(1.dp, if (model.poolWatchEnabled) x.accent.copy(alpha = 0.7f) else x.line, Shape)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = x.accentText, modifier = Modifier.size(22.dp))
                 }
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.al_notify_if, coin.symbol).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                listOf(listOf(1.05, 1.10), listOf(0.95, 0.90)).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { f ->
-                            val above = f > 1
-                            val target = nice(price * f)
-                            TargetTile(above, target, Modifier.weight(1f)) { withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, target) } }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                }
-                OutlinedTextField(
-                    value = custom, onValueChange = { custom = it.take(14) }, singleLine = true, suffix = { Text("$") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    label = { Text(stringResource(R.string.al_custom)) },
-                    shape = Shape, modifier = Modifier.fillMaxWidth(),
-                )
-                val v = Fmt.parseAmount(custom)
-                if (v != null) {
-                    Spacer(Modifier.height(10.dp))
-                    val above = v > price
-                    PrimaryButton(
-                        stringResource(if (above) R.string.al_notify_above else R.string.al_notify_below, coin.symbol, Fmt.price(v)),
-                        onClick = { withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, v); custom = "" } },
-                        modifier = Modifier.aboveKeyboard(custom),
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f)) {
+                    ToggleRow(
+                        stringResource(R.string.pw_toggle),
+                        checked = model.poolWatchEnabled,
+                        onChange = { on -> if (on) withPermission { model.setPoolWatch(true) } else model.setPoolWatch(false) },
+                        detail = stringResource(R.string.pw_detail),
                     )
+                }
+            }
+            if (model.poolWatchEnabled) {
+                val followed = PoolWatch.watched(model.snapshot).mapNotNull { m -> model.snapshot?.holding(m)?.symbol }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = x.line)
+                if (followed.isEmpty()) {
+                    Text(stringResource(R.string.pw_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (followed.size == 1) stringResource(R.string.pw_active_one) else stringResource(R.string.pw_active_many, followed.size),
+                            style = MaterialTheme.typography.bodyMedium, color = x.positive, modifier = Modifier.weight(1f),
+                        )
+                        RowAction(stringResource(if (showFollowed) R.string.assets_hide else R.string.assets_show), todo = true) { showFollowed = !showFollowed }
+                    }
+                    if (showFollowed) Text(stringResource(R.string.pw_list, followed.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
 
-        if (coin != null) CoinGeckoCredit()
+        // 2. Price alerts: ready on the wallet's main token, changed in one tap.
+        SectionTitle(stringResource(R.string.al_price_alerts), modifier = Modifier.padding(top = 6.dp))
+        val stables = setOf("USDC", "USDT", "PYUSD", "USDS", "EURC")
+        val main = mine.filter { it.symbol.uppercase() !in stables }.maxByOrNull { it.valueUsd ?: 0.0 } ?: mine.firstOrNull()
+        val coin = watched ?: main?.let { Watched(it.mint, it.symbol, it.coinId, it.priceUsd!!, it.image, it.name) }
+        Card {
+            if (coin == null) {
+                TokenButton(null, null, null, stringResource(R.string.swap_choose)) { picking = true }
+            } else {
+                // A token in the wallet keeps the price of the last refresh; another keeps the one found by search.
+                val price = model.snapshot?.holding(coin.mint)?.priceUsd ?: coin.price
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TokenLogo(coin.image, coin.symbol, 40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                        Text(listOfNotNull(coin.symbol, coin.name?.takeIf { !it.equals(coin.symbol, ignoreCase = true) }).joinToString(" · "), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.al_price_now, Fmt.price(price)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    RowAction(stringResource(R.string.al_change), todo = true) { picking = true }
+                }
+                if (coin.coinId == null) Text(stringResource(R.string.al_onchain), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1.10, 0.90).forEach { f ->
+                        val above = f > 1
+                        val target = nice(price * f)
+                        TargetTile(above, target, stringResource(if (above) R.string.al_up else R.string.al_down), Modifier.weight(1f)) {
+                            withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, target) }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                if (!showCustom) {
+                    TextButton(onClick = { showCustom = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.al_custom_open), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = custom, onValueChange = { custom = it.take(14) }, singleLine = true, suffix = { Text("$") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        label = { Text(stringResource(R.string.al_custom)) },
+                        shape = Shape, modifier = Modifier.fillMaxWidth(),
+                    )
+                    val v = Fmt.parseAmount(custom)
+                    if (v != null) {
+                        Spacer(Modifier.height(10.dp))
+                        val above = v > price
+                        PrimaryButton(
+                            stringResource(if (above) R.string.al_notify_above else R.string.al_notify_below, coin.symbol, Fmt.price(v)),
+                            onClick = { withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, v); custom = ""; showCustom = false } },
+                            modifier = Modifier.aboveKeyboard(custom),
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3. The alerts set: a reached one offers the swap right there.
         if (model.alerts.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.al_mine), modifier = Modifier.padding(top = 10.dp))
+            SectionTitle(stringResource(R.string.al_mine), modifier = Modifier.padding(top = 6.dp))
             Panel {
                 model.alerts.forEachIndexed { i, a ->
                     if (i > 0) PanelDivider(inset = 70.dp)
-                    val x = LocalExtra.current
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
                             Icon(
-                                if (a.above) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward, contentDescription = null, modifier = Modifier.size(24.dp),
-                                tint = if (a.triggered) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                if (a.triggered) Icons.Filled.CheckCircle else if (a.above) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
+                                contentDescription = null, modifier = Modifier.size(24.dp),
+                                tint = if (a.triggered) x.positive else MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                            Text(stringResource(if (a.above) R.string.al_line_above else R.string.al_line_below, a.symbol, Fmt.price(a.targetUsd)), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(if (a.triggered) R.string.al_triggered else R.string.al_waiting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(
+                                    when {
+                                        a.triggered && a.above -> R.string.al_line_hit_above
+                                        a.triggered -> R.string.al_line_hit_below
+                                        a.above -> R.string.al_line_above
+                                        else -> R.string.al_line_below
+                                    },
+                                    a.symbol, Fmt.price(a.targetUsd),
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            val at = a.triggeredAt
+                            Text(
+                                when {
+                                    !a.triggered -> stringResource(R.string.al_waiting)
+                                    at != null -> stringResource(R.string.al_hit_ago, Fmt.ago(at).text())
+                                    else -> stringResource(R.string.al_hit)
+                                },
+                                style = MaterialTheme.typography.bodyMedium, color = if (a.triggered) x.positive else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (a.triggered) {
+                                val mint = a.mint ?: model.snapshot?.holdings?.firstOrNull { a.coinId.isNotEmpty() && it.coinId == a.coinId }?.mint
+                                val swapCd = stringResource(R.string.al_swap_cd, a.symbol)
+                                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier.heightIn(min = 48.dp).clip(Shape).background(x.accent)
+                                            .clickable(onClickLabel = swapCd) { model.open(Route.Swap(mint)) }.padding(horizontal = 16.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(stringResource(R.string.al_swap).uppercase(uiLocale()), style = MaterialTheme.typography.labelLarge, color = x.onAccent)
+                                    }
+                                    Spacer(Modifier.width(4.dp))
+                                    IconButton(onClick = { model.rearmAlert(a.id) }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Replay, stringResource(R.string.al_rearm)) }
+                                }
+                            }
                         }
-                        if (a.triggered) IconButton(onClick = { model.rearmAlert(a.id) }, modifier = Modifier.size(52.dp)) { Icon(Icons.Filled.Replay, stringResource(R.string.al_rearm)) }
-                        IconButton(onClick = { deleting = a }, modifier = Modifier.size(52.dp)) { Icon(Icons.Filled.Delete, stringResource(R.string.al_delete)) }
+                        IconButton(onClick = { deleting = a }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Delete, stringResource(R.string.al_delete)) }
                     }
                 }
             }
         }
 
-        SectionTitle(stringResource(R.string.pw_title), modifier = Modifier.padding(top = 10.dp))
+        // 4. The calm morning summary.
         Card {
             ToggleRow(
-                stringResource(R.string.pw_toggle),
-                checked = model.poolWatchEnabled,
-                onChange = { on -> if (on) withPermission { model.setPoolWatch(true) } else model.setPoolWatch(false) },
-                detail = stringResource(R.string.pw_detail),
-            )
-            Spacer(Modifier.height(10.dp))
-            val watched = PoolWatch.watched(model.snapshot)
-                .mapNotNull { m -> model.snapshot?.holding(m)?.symbol }
-            Text(
-                if (watched.isEmpty()) stringResource(R.string.pw_none) else stringResource(R.string.pw_list, watched.joinToString(", ")),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // Alert prices and the pool watch come from CoinGecko; with a token picked, the credit is already under its price.
-        if (coin == null) CoinGeckoCredit()
-
-        SectionTitle(stringResource(R.string.al_daily), modifier = Modifier.padding(top = 10.dp))
-        Card {
-            ToggleRow(
-                stringResource(R.string.al_daily_toggle),
+                stringResource(R.string.al_morning),
                 checked = model.reminderEnabled,
                 onChange = { on -> if (on) withPermission { model.setReminder(true) } else model.setReminder(false) },
-                detail = stringResource(R.string.al_daily_detail),
+                detail = stringResource(R.string.al_morning_detail, stringResource(R.string.hour_short, model.reminderMinutes / 60)),
             )
             if (model.reminderEnabled) {
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.al_hour).uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(8, 9, 12, 18, 21).forEach { h ->
@@ -220,6 +290,8 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
                 }
             }
         }
+        // Alert prices and the watch come from CoinGecko.
+        CoinGeckoCredit()
     }
 
     deleting?.let { a ->
@@ -236,7 +308,7 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
 
 /** One ready-made target: touching it sets the alert. */
 @Composable
-private fun TargetTile(above: Boolean, target: Double, modifier: Modifier, onClick: () -> Unit) {
+private fun TargetTile(above: Boolean, target: Double, label: String, modifier: Modifier, onClick: () -> Unit) {
     val x = LocalExtra.current
     Column(
         modifier.clip(Shape).background(x.cardHigh)
@@ -244,14 +316,7 @@ private fun TargetTile(above: Boolean, target: Double, modifier: Modifier, onCli
             .heightIn(min = 84.dp).padding(horizontal = 14.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
     ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(
-                if (above) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 1.dp).size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(if (above) R.string.al_above else R.string.al_below), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(label.uppercase(uiLocale()), style = MaterialTheme.typography.labelMedium, color = if (above) x.positive else x.negative)
         Spacer(Modifier.height(4.dp))
         FitText(if (target >= 1) Fmt.usdWhole(target) else Fmt.price(target), MaterialTheme.typography.headlineSmall, min = 18.sp)
     }

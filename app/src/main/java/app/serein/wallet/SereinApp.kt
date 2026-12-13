@@ -2,6 +2,7 @@ package app.serein.wallet
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -28,13 +29,27 @@ class SereinApp : Application() {
     val wallet by lazy { WalletLink(this, store) }
 
     override fun onCreate() {
+        // Amounts and dates are formatted in English (US), like the text.
+        java.util.Locale.setDefault(LOCALE)
         super.onCreate()
         Notifications.createChannels(this)
-        AppLock.coldStart(store.lockEnabled && store.onboarded)
+        AppLock.coldStart((store.lockEnabled || store.streetMode) && store.onboarded)
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) = AppLock.wentToBackground()
-            override fun onStart(owner: LifecycleOwner) = AppLock.cameBack(store.lockEnabled && store.onboarded)
+            // Street mode asks at every return, not only after a minute away.
+            override fun onStart(owner: LifecycleOwner) =
+                AppLock.cameBack((store.lockEnabled || store.streetMode) && store.onboarded, immediate = store.streetMode)
         })
+    }
+
+    // Android puts the phone's language back as the default when it changes: set English again.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        java.util.Locale.setDefault(LOCALE)
+    }
+
+    companion object {
+        val LOCALE: java.util.Locale = java.util.Locale.US
     }
 }
 

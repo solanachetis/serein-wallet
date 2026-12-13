@@ -31,8 +31,8 @@ object AppLock {
         backgroundSince = SystemClock.elapsedRealtime()
     }
 
-    fun cameBack(enabled: Boolean) {
-        if (enabled && backgroundSince > 0 && SystemClock.elapsedRealtime() - backgroundSince >= AUTO_LOCK_MS) locked = true
+    fun cameBack(enabled: Boolean, immediate: Boolean = false) {
+        if (enabled && backgroundSince > 0 && (immediate || SystemClock.elapsedRealtime() - backgroundSince >= AUTO_LOCK_MS)) locked = true
         backgroundSince = 0
     }
 

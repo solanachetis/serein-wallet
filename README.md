@@ -27,7 +27,7 @@ All four screenshots come from demo mode. The market figures for SKR and its two
 - **Liquidity watch** on the lesser-known tokens you hold. When the money in a token's pools falls by half within 24 h, often a sign its creators are taking it out, Serein sends one calm warning, at most once a day per token. Checked about once an hour from CoinGecko Onchain; SOL and well-known tokens are left out ([`core/PoolWatch.kt`](app/src/main/java/app/serein/wallet/core/PoolWatch.kt)).
 - **Security tab.** App lock (fingerprint or PIN), a daily send limit, and token approvals you can revoke.
 - **Home screen widget** with the balance and its 24 h change.
-- **English and French.** The app follows the phone's language.
+- **In English**, whatever the phone's language.
 
 ### Checks before every signature
 
@@ -99,7 +99,7 @@ Every screen that shows CoinGecko data carries a "Powered by CoinGecko API" link
 All the code in this repository was written during the hackathon (December 1–15, 2026).
 
 - **Native app.** Work on Serein started on December 7, 2026 as a native Android wallet.
-- **Move onto the template.** During the hackathon it was moved onto Solana Mobile's official Kotlin Compose template, so the wallet connection is the standard Seeker Connect one. The first commit of this repository is that template, untouched; everything after it is Serein.
+- **Move onto the template.** During the hackathon it was moved onto Solana Mobile's official Kotlin Compose template (`kotlin-compose-minimal`), so the wallet connection is the standard Seeker Connect one.
 - **Added for the hackathon:**
   - the CoinGecko onchain features above (Market check, charts and alerts for any token, long-tail swap search, portfolios over 30 tokens);
   - the dedicated relay;

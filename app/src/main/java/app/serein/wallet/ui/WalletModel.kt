@@ -36,11 +36,17 @@ enum class Tab(@StringRes val label: Int) {
 }
 
 sealed interface Route {
-    data object Send : Route
+    /** [to]: a contact's address, from "Send quickly to…": the flow opens on the amount. */
+    data class Send(val to: String? = null) : Route
     data object Receive : Route
-    data object Swap : Route
+    /** [mint]: the token of a reached alert, given if held, otherwise to pick on the receive side. */
+    data class Swap(val mint: String? = null) : Route
     data object Backup : Route
     data object Licences : Route
+    /** "Check a token before buying": name, address or QR code. */
+    data object Check : Route
+    /** "Check a link or a QR code received". */
+    data object LinkCheck : Route
     data class Token(val key: String) : Route
     data class Tx(val signature: String) : Route
 }
@@ -75,7 +81,16 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
     var poolWatchEnabled by mutableStateOf(store.poolWatchEnabled)
     var backupDone by mutableStateOf(store.backupDone)
     var hideWidget by mutableStateOf(store.hideWidgetAmount)
+    var hideAmounts by mutableStateOf(store.hideAmounts)
+    var streetMode by mutableStateOf(store.streetMode)
+    var sendsPaused by mutableStateOf(store.sendsPaused)
     var walletName by mutableStateOf(store.walletName)
+
+    /** Amounts shown as dots: the eye on Home, or street mode. */
+    val masked: Boolean get() = hideAmounts || streetMode
+
+    /** The daily limit that applies now: street mode brings it down to [STREET_LIMIT_USD]. */
+    val effectiveLimit: Double? get() = if (streetMode) minOf(dailyLimit ?: STREET_LIMIT_USD, STREET_LIMIT_USD) else dailyLimit
 
     /** The made-up demo wallet is open (demo/Demo.kt): kept in memory only, nothing saved, nothing can be signed. */
     var demo by mutableStateOf(false)
@@ -114,6 +129,9 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
         lockEnabled = true
         dailyLimit = 500.0
         backupDone = true
+        hideAmounts = false
+        streetMode = false
+        sendsPaused = false
         loadError = null
         activityError = null
         stack.clear()
@@ -139,6 +157,9 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
         lockEnabled = store.lockEnabled
         dailyLimit = store.dailyLimitUsd
         backupDone = store.backupDone
+        hideAmounts = store.hideAmounts
+        streetMode = store.streetMode
+        sendsPaused = store.sendsPaused
         loadError = null
         activityError = null
         stack.clear()
@@ -277,6 +298,25 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
         BalanceWidget.refresh(app)
     }
 
+    fun toggleHideAmounts() {
+        hideAmounts = !hideAmounts
+        if (!demo) store.hideAmounts = hideAmounts
+    }
+
+    /** Street mode on or off. Turning it off is asked of the person themselves, on the Security screen. */
+    fun switchStreetMode(on: Boolean) {
+        streetMode = on
+        if (demo) return
+        store.streetMode = on
+        BalanceWidget.refresh(app)
+    }
+
+    /** Sends and swaps paused or open again. Opening them again is asked of the person, on the Security screen. */
+    fun switchSendsPaused(on: Boolean) {
+        sendsPaused = on
+        if (!demo) store.sendsPaused = on
+    }
+
     fun setReminder(on: Boolean, minutes: Int = reminderMinutes) {
         reminderEnabled = on
         reminderMinutes = minutes
@@ -339,6 +379,11 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
         if (demo) return
         store.pastRecipients = store.pastRecipients + to
         usd?.let { store.addSent(it) }
+    }
+
+    companion object {
+        /** The daily limit in street mode. */
+        const val STREET_LIMIT_USD = 50.0
     }
 
     /** What the Security screen and the "Today" card check. */

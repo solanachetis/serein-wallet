@@ -28,6 +28,8 @@ data class PriceAlert(
     val triggered: Boolean = false,
     /** For tokens CoinGecko doesn't list as a coin: their onchain price, by mint address. */
     val mint: String? = null,
+    /** When the price reached the target (epoch ms); null while waiting, or for alerts reached before this was saved. */
+    val triggeredAt: Long? = null,
 )
 
 /**
@@ -135,6 +137,21 @@ class Store(context: Context) {
     var hideWidgetAmount: Boolean
         get() = bool("hideWidget", false)
         set(v) = setBool("hideWidget", v)
+
+    /** The eye on Home: amounts shown as dots on Home and Assets, for checking the wallet in public. */
+    var hideAmounts: Boolean
+        get() = bool("hideAmounts", false)
+        set(v) = setBool("hideAmounts", v)
+
+    /** Street / travel mode: a $50 daily limit, amounts hidden (app and widget), the lock at every return. */
+    var streetMode: Boolean
+        get() = bool("streetMode", false)
+        set(v) = setBool("streetMode", v)
+
+    /** Sends and swaps paused, like freezing a bank card. Only the person themselves can lift it. */
+    var sendsPaused: Boolean
+        get() = bool("sendsPaused", false)
+        set(v) = setBool("sendsPaused", v)
 
     var snapshot: Snapshot?
         get() = read("snapshot", Snapshot.serializer())

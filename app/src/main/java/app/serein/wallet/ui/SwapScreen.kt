@@ -92,7 +92,7 @@ private fun Holding.side() = Side(mint, symbol, decimals, priceUsd, tokenProgram
 private enum class Picker { GIVE, RECEIVE }
 
 @Composable
-fun SwapScreen(model: WalletModel) {
+fun SwapScreen(model: WalletModel, mint: String? = null) {
     val ctx = LocalContext.current
     val sender = LocalWalletHost.current
     val scope = rememberCoroutineScope()
@@ -100,12 +100,14 @@ fun SwapScreen(model: WalletModel) {
     val owner = model.owner ?: return
     // Every token the wallet holds with a trusted price: you can only give what you have.
     val gives = snap?.holdings.orEmpty().filter { it.amount > 0 && (it.isSol || (it.counted && it.mint != Programs.WSOL_MINT)) }
-    var giveKey by remember { mutableStateOf(gives.firstOrNull()?.key) }
+    // From a reached alert: that token is given if the wallet holds it, otherwise picked on the receive side.
+    val presetGive = mint?.let { m -> gives.firstOrNull { it.mint == m } }
+    var giveKey by remember { mutableStateOf(presetGive?.key ?: gives.firstOrNull()?.key) }
     val give = gives.firstOrNull { it.key == giveKey } ?: gives.firstOrNull()
     // The token to receive: none until the person picks one, among their own tokens or any token on Solana.
     var chosen by remember { mutableStateOf<Side?>(null) }
     var chosenCheck by remember { mutableStateOf<MarketCheck?>(null) }
-    var picker by remember { mutableStateOf<Picker?>(null) }
+    var picker by remember { mutableStateOf(if (mint != null && presetGive == null) Picker.RECEIVE else null) }
     var accepted by remember { mutableStateOf(false) }
     val receive = chosen?.takeIf { it.mint != give?.mint }
     val wellKnown = receive != null && receive.mint in TokenSafety.KNOWN
@@ -173,6 +175,10 @@ fun SwapScreen(model: WalletModel) {
             return@ScreenColumn
         }
         Header(stringResource(R.string.action_swap), onBack = { model.back() })
+        if (model.sendsPaused && signature == null) {
+            PausedBox(model)
+            return@ScreenColumn
+        }
         if (signature != null) {
             Done(
                 confirmed = confirmed == true,
@@ -331,6 +337,8 @@ fun SwapScreen(model: WalletModel) {
                     onClick = {
                         // The demo wallet can never sign or send: it says so where the wallet would open.
                         if (model.demo) { demoTried = true; return@PrimaryButton }
+                        // Paused from the Security screen: nothing leaves, whatever the screen shows.
+                        if (model.sendsPaused) return@PrimaryButton
                         scope.launch {
                             busy = true
                             error = null
@@ -434,7 +442,7 @@ private fun TokenFinder(model: WalletModel, mine: List<Holding>, exclude: String
 
 /** The figures that matter before buying a token Serein doesn't know, from CoinGecko Onchain. */
 @Composable
-private fun CheckSummary(c: MarketCheck) {
+internal fun CheckSummary(c: MarketCheck) {
     Card(Modifier.semantics(mergeDescendants = true) {}) {
         Text(
             (stringResource(R.string.mc_title) + " · " + stringResource(R.string.mc_source)).uppercase(),

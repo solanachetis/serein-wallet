@@ -1,5 +1,7 @@
 package app.serein.wallet
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +20,12 @@ val LocalWalletHost = staticCompositionLocalOf<ComponentActivity> { error("No wa
 
 class MainActivity : FragmentActivity() {
     private val model: WalletModel by viewModels()
+
+    /** English everywhere, numbers and dates included, whatever the phone's language. */
+    override fun attachBaseContext(base: Context) {
+        val config = Configuration(base.resources.configuration).apply { setLocale(SereinApp.LOCALE) }
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

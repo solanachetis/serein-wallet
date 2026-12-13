@@ -3,6 +3,14 @@ package app.serein.wallet.ui
 import androidx.compose.ui.res.stringResource
 import app.serein.wallet.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -78,23 +86,24 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
     var confirmUnlink by remember { mutableStateOf(false) }
     // The contact waiting for the person to confirm its removal: one touch on the bin is not enough.
     var removing by remember { mutableStateOf<Contact?>(null) }
+    var showLinked by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
     val x = LocalExtra.current
 
+    // Lifting a protection needs the person themselves, like raising the limit. A phone with no screen lock can't ask.
+    fun asked(title: Int, onOk: () -> Unit) {
+        if (canLock) AppLock.authenticate(activity, activity.getString(title)) { ok -> if (ok) onOk() } else onOk()
+    }
+
     ScreenColumn {
-        Header(stringResource(R.string.tab_security))
-        val allOk = checks.all { it.ok }
-        val toFix = checks.count { !it.ok }
-        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(64.dp).clip(Shape).background(if (allOk) x.positive else x.warn), contentAlignment = Alignment.Center) {
-                Icon(
-                    if (allOk) Icons.Filled.Check else Icons.Filled.PriorityHigh, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(40.dp),
-                )
-            }
-            Spacer(Modifier.width(16.dp))
+        val okCount = checks.count { it.ok }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Header(stringResource(R.string.tab_security)) }
+            val c = if (okCount == checks.size) x.positive else x.warn
             Text(
-                (if (allOk) stringResource(R.string.sec_all_ok) else if (toFix > 1) stringResource(R.string.sec_fix_many, toFix) else stringResource(R.string.sec_fix_one)).uppercase(uiLocale()),
-                style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() },
+                stringResource(R.string.sec_protected, okCount, checks.size).uppercase(uiLocale()),
+                style = MaterialTheme.typography.labelMedium, color = c,
+                modifier = Modifier.clip(Shape).background(c.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
         Text(stringResource(R.string.sec_keys), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -107,11 +116,47 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
             }
         }
 
+        // 1. Street / travel mode: three protections in one switch.
+        ProtectCard(
+            Icons.Filled.Flight, stringResource(R.string.sec_street), stringResource(R.string.sec_street_why), model.streetMode, highlight = true,
+            onChange = { on -> if (on) model.switchStreetMode(true) else asked(R.string.sec_street_off_title) { model.switchStreetMode(false) } },
+        ) {
+            listOf(
+                stringResource(R.string.sec_street_b1, Fmt.usdWhole(WalletModel.STREET_LIMIT_USD)),
+                stringResource(R.string.sec_street_b2),
+                stringResource(R.string.sec_street_b3),
+            ).forEach { Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        // 2. Pause sends, like freezing a bank card.
+        ProtectCard(
+            Icons.Filled.Pause, stringResource(R.string.sec_pause), stringResource(R.string.sec_pause_why), model.sendsPaused,
+            onChange = { on -> if (on) model.switchSendsPaused(true) else asked(R.string.sec_pause_off_title) { model.switchSendsPaused(false) } },
+        )
+        // 3. Check a link or a QR code before opening it.
         Panel {
-            // 1. Backup
+            Row(
+                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.open)) { model.open(Route.LinkCheck) }
+                    .heightIn(min = 72.dp).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Link, contentDescription = null, tint = x.accentText, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sec_link), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sec_link_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        // 4. The rules in force.
+        Panel {
+            // Backup
             CheckRow(checks[0]) { RowAction(stringResource(if (model.backupDone) R.string.sec_review else R.string.sec_verify), todo = !checks[0].ok) { model.open(Route.Backup) } }
             PanelDivider(inset = 58.dp)
-            // 2. App lock
+            // App lock
             CheckRow(checks[1]) {
                 Switch(checked = model.lockEnabled && canLock, enabled = canLock, modifier = Modifier.padding(end = 8.dp), onCheckedChange = { on ->
                     if (on) model.setLock(true)
@@ -120,10 +165,10 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
                 })
             }
             PanelDivider(inset = 58.dp)
-            // 3. Daily limit
-            CheckRow(checks[2]) { RowAction(stringResource(R.string.sec_change), todo = !checks[2].ok) { editLimit = true } }
+            // Today's limit: what left today against what may leave.
+            LimitRow(model) { editLimit = true }
             PanelDivider(inset = 58.dp)
-            // 4. Permissions given to apps
+            // Permissions given to apps
             CheckRow(checks[3]) {}
         }
         model.snapshot?.permissions?.forEach { p ->
@@ -135,71 +180,72 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
             }
         }
 
-        SectionTitle(stringResource(R.string.sec_linked), modifier = Modifier.padding(top = 10.dp))
-        Card {
-            Text(model.walletName ?: stringResource(R.string.sec_wallet_default), style = MaterialTheme.typography.titleMedium)
-            model.owner?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(Fmt.grouped(it), style = mono(MaterialTheme.typography.bodyMedium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // 5. The rest, folded: one line each.
+        FoldRow(stringResource(R.string.sec_fold_linked), showLinked) { showLinked = !showLinked }
+        if (showLinked) {
+            Card {
+                Text(model.walletName ?: stringResource(R.string.sec_wallet_default), style = MaterialTheme.typography.titleMedium)
+                model.owner?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(Fmt.grouped(it), style = mono(MaterialTheme.typography.bodyMedium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(stringResource(R.string.sec_unlink), icon = Icons.Filled.LinkOff, onClick = { confirmUnlink = true })
             }
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(stringResource(R.string.sec_unlink), icon = Icons.Filled.LinkOff, onClick = { confirmUnlink = true })
-        }
-
-        if (model.contacts.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.address_book), modifier = Modifier.padding(top = 10.dp))
-            Panel {
-                model.contacts.forEachIndexed { i, c ->
-                    if (i > 0) PanelDivider(inset = 70.dp)
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TokenLogo(null, c.name, 40.dp)
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                            Text(c.name, style = MaterialTheme.typography.titleMedium)
-                            Text(Fmt.short(c.address), style = mono(MaterialTheme.typography.bodyMedium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (model.contacts.isNotEmpty()) {
+                SectionTitle(stringResource(R.string.address_book))
+                Panel {
+                    model.contacts.forEachIndexed { i, c ->
+                        if (i > 0) PanelDivider(inset = 70.dp)
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TokenLogo(null, c.name, 40.dp)
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                                Text(c.name, style = MaterialTheme.typography.titleMedium)
+                                Text(Fmt.short(c.address), style = mono(MaterialTheme.typography.bodyMedium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(onClick = { removing = c }, modifier = Modifier.size(52.dp)) { Icon(Icons.Filled.Delete, stringResource(R.string.sec_remove_contact, c.name)) }
                         }
-                        IconButton(onClick = { removing = c }, modifier = Modifier.size(52.dp)) { Icon(Icons.Filled.Delete, stringResource(R.string.sec_remove_contact, c.name)) }
+                    }
+                }
+            }
+            if (model.reported.isNotEmpty()) {
+                SectionTitle(stringResource(R.string.sec_reported))
+                Panel {
+                    model.reported.forEachIndexed { i, mint ->
+                        if (i > 0) PanelDivider()
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(model.snapshot?.holdings?.firstOrNull { it.mint == mint }?.symbol ?: Fmt.short(mint), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            RowAction(stringResource(R.string.sec_undo), todo = false) { model.report(mint, false) }
+                        }
                     }
                 }
             }
         }
-
-        if (model.reported.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.sec_reported), modifier = Modifier.padding(top = 10.dp))
+        FoldRow(stringResource(R.string.sec_fold_privacy), showPrivacy) { showPrivacy = !showPrivacy }
+        if (showPrivacy) {
+            Card {
+                Privacy(stringResource(R.string.priv_no_tracking))
+                Privacy(stringResource(R.string.priv_no_personal))
+                Privacy(stringResource(R.string.priv_one_server))
+                Privacy(stringResource(R.string.priv_screens))
+                HorizontalDivider(Modifier.padding(vertical = 6.dp), color = x.line)
+                ToggleRow(stringResource(R.string.sec_hide_widget), checked = model.hideWidget, onChange = { model.updateHideWidget(it) })
+            }
             Panel {
-                model.reported.forEachIndexed { i, mint ->
-                    if (i > 0) PanelDivider()
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(model.snapshot?.holdings?.firstOrNull { it.mint == mint }?.symbol ?: Fmt.short(mint), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        RowAction(stringResource(R.string.sec_undo), todo = false) { model.report(mint, false) }
-                    }
+                Row(
+                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.open)) { model.open(Route.Licences) }.heightIn(min = 56.dp).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.sec_licences), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }
-        }
-
-        SectionTitle(stringResource(R.string.sec_privacy), modifier = Modifier.padding(top = 10.dp))
-        Card {
-            Privacy(stringResource(R.string.priv_no_tracking))
-            Privacy(stringResource(R.string.priv_no_personal))
-            Privacy(stringResource(R.string.priv_one_server))
-            Privacy(stringResource(R.string.priv_screens))
-            HorizontalDivider(Modifier.padding(vertical = 6.dp), color = x.line)
-            ToggleRow(stringResource(R.string.sec_hide_widget), checked = model.hideWidget, onChange = { model.updateHideWidget(it) })
-        }
-
-        Panel(Modifier.padding(top = 10.dp)) {
-            Row(
-                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.open)) { model.open(Route.Licences) }.heightIn(min = 56.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.sec_licences), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -330,6 +376,102 @@ private fun LimitDialog(current: Double?, onDismiss: () -> Unit, onSave: (Double
                 shape = Shape, modifier = Modifier.fillMaxWidth(),
             )
             Text(stringResource(R.string.limit_auth), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A protection that is on or off, with what it does under it once on. */
+@Composable
+private fun ProtectCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    detail: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    highlight: Boolean = false,
+    more: (@Composable () -> Unit)? = null,
+) {
+    val x = LocalExtra.current
+    Column(
+        Modifier.fillMaxWidth().clip(Shape).background(x.card)
+            .border(1.dp, if (checked || highlight) x.accent.copy(alpha = if (checked) 0.9f else 0.45f) else x.line, Shape)
+            .padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(40.dp).clip(Shape).background(if (checked) x.accent else x.cardHigh), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (checked) x.onAccent else x.accentText, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = checked, onCheckedChange = null)
+        }
+        if (more != null) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = x.line)
+            more()
+        }
+    }
+}
+
+/** Today's limit: what was sent today against what may leave, the bar, and what street mode changes. */
+@Composable
+private fun LimitRow(model: WalletModel, onChange: () -> Unit) {
+    val x = LocalExtra.current
+    val limit = model.effectiveLimit
+    val sent = model.sentTodayUsd()
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ok = limit != null
+        Icon(
+            if (ok) Icons.Filled.CheckCircle else Icons.Filled.WarningAmber, contentDescription = stringResource(if (ok) R.string.check_ok_cd else R.string.check_todo_cd),
+            tint = if (ok) x.positive else x.warn, modifier = Modifier.size(28.dp),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (limit != null) stringResource(R.string.sec_limit_today, Fmt.usd(sent), Fmt.usdWhole(limit)) else stringResource(R.string.chk_send_limit),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                when {
+                    model.streetMode -> stringResource(R.string.sec_limit_street, Fmt.usdWhole(WalletModel.STREET_LIMIT_USD))
+                    limit != null -> stringResource(R.string.sec_limit_left, Fmt.usdWhole(WalletModel.STREET_LIMIT_USD), Fmt.usd((limit - sent).coerceAtLeast(0.0)))
+                    else -> stringResource(R.string.chk_send_limit_off)
+                },
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (limit != null && limit > 0) {
+                Spacer(Modifier.height(8.dp))
+                SlantBar((sent / limit).toFloat())
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        RowAction(stringResource(R.string.sec_change), todo = limit == null, onClick = onChange)
+    }
+}
+
+/** One folded line: touching it opens what is under it. */
+@Composable
+private fun FoldRow(title: String, open: Boolean, onClick: () -> Unit) {
+    Panel {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (open) R.string.assets_hide else R.string.assets_show), onClick = onClick)
+                .heightIn(min = 56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Icon(
+                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -8,8 +8,8 @@ import java.security.SecureRandom
  * The message moves no funds and costs nothing.
  */
 object SignIn {
-    const val DOMAIN = "serein-wallet.pages.dev"
-    const val URI = "https://serein-wallet.pages.dev"
+    const val DOMAIN = "serein.men"
+    const val URI = "https://serein.men"
 
     /** A fresh code for one sign-in, so an old signature can't be replayed. */
     fun nonce(random: SecureRandom = SecureRandom()): String {

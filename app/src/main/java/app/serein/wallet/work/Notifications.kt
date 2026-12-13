@@ -212,7 +212,8 @@ class PriceAlertWorker(context: Context, params: WorkerParameters) : CoroutineWo
         }
         if (hit.isNotEmpty()) {
             val ids = hit.map { it.id }.toSet()
-            store.alerts = store.alerts.map { if (it.id in ids) it.copy(triggered = true) else it }
+            val now = System.currentTimeMillis()
+            store.alerts = store.alerts.map { if (it.id in ids) it.copy(triggered = true, triggeredAt = now) else it }
         }
         Scheduler.alerts(applicationContext)
         return Result.success()

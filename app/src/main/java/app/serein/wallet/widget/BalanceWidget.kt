@@ -32,7 +32,7 @@ class BalanceWidget : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_balance, context.getString(R.string.no_value))
                     views.setTextViewText(R.id.widget_change, context.getString(R.string.wd_start))
                 }
-                store.hideWidgetAmount -> {
+                store.hideWidgetAmount || store.streetMode -> {
                     views.setTextViewText(R.id.widget_balance, context.getString(R.string.wd_masked))
                     views.setTextViewText(R.id.widget_change, context.getString(R.string.wd_hidden))
                 }

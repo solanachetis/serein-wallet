@@ -1,5 +1,19 @@
 package app.serein.wallet.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -17,7 +31,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -48,10 +61,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import androidx.annotation.StringRes
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import app.serein.wallet.R
-import app.serein.wallet.core.DailyFacts
 import app.serein.wallet.core.Fmt
 import app.serein.wallet.core.Goal
 import app.serein.wallet.security.AppLock
@@ -67,22 +78,41 @@ fun HomeScreen(model: WalletModel, activity: FragmentActivity) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Wordmark()
             Spacer(Modifier.weight(1f))
-            val badge = stringResource(R.string.home_badge_cd)
-            Tag("Seeker Connect", Modifier.semantics { contentDescription = badge })
+            LinkedPill()
+            Spacer(Modifier.width(6.dp))
+            // In street mode the amounts stay hidden: the eye can't show them, and leaves its own setting alone.
+            val eyeCd = stringResource(
+                when {
+                    model.streetMode -> R.string.home_street_on
+                    model.hideAmounts -> R.string.home_show_amounts
+                    else -> R.string.home_hide_amounts
+                },
+            )
+            IconButton(
+                onClick = { if (!model.streetMode) model.toggleHideAmounts() },
+                enabled = !model.streetMode,
+                modifier = Modifier.size(48.dp).semantics { contentDescription = eyeCd },
+            ) {
+                Icon(
+                    if (model.masked) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null,
+                    tint = if (model.masked) x.accentText else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp),
+                )
+            }
         }
 
         Column {
-            Tag(stringResource(R.string.home_total))
+            Text(stringResource(R.string.home_your_balance).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val total = snap?.totalUsd
-            val totalCd = stringResource(R.string.home_total_cd, total?.let { Fmt.usd(it) } ?: stringResource(R.string.unknown_value))
+            val shown = if (model.masked) MASK_USD else total?.let { Fmt.usd(it) }
+            val totalCd = if (model.masked) stringResource(R.string.home_total_hidden_cd)
+            else stringResource(R.string.home_total_cd, total?.let { Fmt.usd(it) } ?: stringResource(R.string.unknown_value))
             FitText(
-                total?.let { Fmt.usd(it) } ?: "—",
+                shown ?: "—",
                 style = MaterialTheme.typography.displayLarge,
                 min = 44.sp,
-                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
-                    .semantics { contentDescription = totalCd },
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp).semantics { contentDescription = totalCd },
             )
-            if (snap != null) {
+            if (snap != null && !model.masked) {
                 val usd = snap.change24hUsd
                 val pct = snap.change24hPct
                 Text(
@@ -91,42 +121,132 @@ fun HomeScreen(model: WalletModel, activity: FragmentActivity) {
                     color = if (usd >= 0) x.positive else x.negative,
                 )
                 StaleNote(snap.pricesAt)
+            } else if (model.streetMode) {
+                Text(stringResource(R.string.home_street_on), style = MaterialTheme.typography.bodyMedium, color = x.accentText)
             }
         }
         if (model.loading && snap == null) Busy(stringResource(R.string.home_reading))
         model.loadError?.let { ErrorBox(it, onRetry = { model.refresh() }) }
 
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BigAction(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.action_send), { model.open(Route.Send) }, Modifier.weight(1.25f), primary = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BigAction(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.action_send), { model.open(Route.Send()) }, Modifier.weight(1.25f), primary = true)
             BigAction(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_receive), { model.open(Route.Receive) }, Modifier.weight(1f))
-            BigAction(Icons.Filled.SwapHoriz, stringResource(R.string.action_swap), { model.open(Route.Swap) }, Modifier.weight(1f))
+            BigAction(Icons.Filled.SwapHoriz, stringResource(R.string.action_swap), { model.open(Route.Swap()) }, Modifier.weight(1f))
         }
 
-        Today(model, activity)
+        QuickSend(model)
+        CheckTokenCard { model.open(Route.Check) }
+        Board(model, activity)
         // Prices, logos and market checks come from CoinGecko: credited where the total is shown.
         CoinGeckoCredit()
     }
 }
 
-/** "Today" as four counters; the one thing worth doing today is the yellow tile. */
+/** What a hidden amount looks like, on Home and Assets. */
+const val MASK_USD = "•••• $"
+const val MASK = "••••"
+
+/** "Wallet linked", with a green dot: the sober badge that replaces the technical name of the link. */
 @Composable
-private fun Today(model: WalletModel, activity: FragmentActivity) {
+private fun LinkedPill() {
+    val x = LocalExtra.current
+    val cd = stringResource(R.string.home_badge_cd)
+    Row(
+        Modifier.clip(Shape).border(1.dp, x.line, Shape).padding(horizontal = 10.dp, vertical = 6.dp).semantics(mergeDescendants = true) { contentDescription = cd },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(x.positive))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.home_linked).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall, color = x.positive)
+    }
+}
+
+/** "Send quickly to…": the saved contacts, one tap from the amount. */
+@Composable
+private fun QuickSend(model: WalletModel) {
+    val x = LocalExtra.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle(stringResource(R.string.home_quick_send), modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.home_quick_verified), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Panel {
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 6.dp)) {
+                // The last three contacts saved, then "New".
+                val shown = model.contacts.asReversed().take(3)
+                shown.forEach { c ->
+                    QuickContact(c.name.take(1).uppercase(), c.name, Fmt.short(c.address), ring = x.positive, onClick = { model.open(Route.Send(c.address)) }, cd = stringResource(R.string.home_quick_send_to, c.name))
+                }
+                repeat(3 - shown.size) { Spacer(Modifier.weight(1f)) }
+                QuickContact("+", stringResource(R.string.home_quick_new), stringResource(R.string.home_quick_new_sub), ring = x.line, accent = true, onClick = { model.open(Route.Send()) }, cd = stringResource(R.string.home_quick_new_cd))
+            }
+            if (model.contacts.isEmpty()) {
+                Text(
+                    stringResource(R.string.home_quick_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.QuickContact(initial: String, name: String, sub: String, ring: Color, onClick: () -> Unit, cd: String, accent: Boolean = false) {
+    val x = LocalExtra.current
+    Column(
+        Modifier.weight(1f).clip(Shape).clickable(onClickLabel = cd, onClick = onClick).padding(vertical = 6.dp).semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(46.dp).clip(CircleShape).border(2.dp, ring, CircleShape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+            Text(initial, style = MaterialTheme.typography.titleMedium, color = if (accent) x.accentText else MaterialTheme.colorScheme.onSurface)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(sub, style = mono(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** "Check a token before buying": opens the check by name, address or QR code. */
+@Composable
+private fun CheckTokenCard(onClick: () -> Unit) {
+    val x = LocalExtra.current
+    Row(
+        Modifier.fillMaxWidth().clip(Shape).border(1.dp, x.accent.copy(alpha = 0.6f), Shape).background(x.card)
+            .clickable(onClickLabel = stringResource(R.string.open), onClick = onClick)
+            .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.QrCodeScanner, contentDescription = null, tint = x.accentText, modifier = Modifier.size(24.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.home_check_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.home_check_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** "Your board": the SOL price and the safety score, then the savings goal on one line. */
+@Composable
+private fun Board(model: WalletModel, activity: FragmentActivity) {
     val snap = model.snapshot
     val x = LocalExtra.current
     val date = LocalDate.now().format(DateTimeFormatter.ofPattern(stringResource(R.string.today_date_pattern), uiLocale()))
     var editGoal by remember { mutableStateOf(false) }
 
-    SectionTitle(stringResource(R.string.today), date, Modifier.padding(top = 14.dp))
+    SectionTitle(stringResource(R.string.home_board), date, Modifier.padding(top = 4.dp))
 
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val sol = snap?.holdings?.firstOrNull { it.isSol }
         StatTile(
-            "SOL", Modifier.weight(1f).fillMaxHeight(),
+            stringResource(R.string.home_sol_price), Modifier.weight(1f).fillMaxHeight(),
             onClick = sol?.let { { model.open(Route.Token(it.key)) } }, onClickLabel = stringResource(R.string.home_sol_detail),
         ) {
             FitText(sol?.priceUsd?.let { Fmt.usd(it) } ?: "—", MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp), min = 24.sp)
             Spacer(Modifier.height(4.dp))
-            ChangeText(sol?.change24hPct, suffix = stringResource(R.string.since_yesterday), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+            ChangeText(sol?.change24hPct, suffix = stringResource(R.string.in_24h), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
         }
 
         val checks = model.securityChecks(remember { AppLock.canLock(activity) })
@@ -141,7 +261,7 @@ private fun Today(model: WalletModel, activity: FragmentActivity) {
             Spacer(Modifier.height(4.dp))
             if (first != null) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(stringResource(R.string.home_todo, stringResource(todoText(checks.indexOf(first)))), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f, fill = false))
+                    Text(stringResource(todoText(checks.indexOf(first))).replaceFirstChar { it.titlecase(uiLocale()) }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f, fill = false))
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.padding(start = 4.dp, bottom = 1.dp).size(18.dp))
                 }
             } else {
@@ -150,46 +270,37 @@ private fun Today(model: WalletModel, activity: FragmentActivity) {
         }
     }
 
-    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        val days = model.streak.count.coerceAtLeast(1)
-        StatTile(stringResource(R.string.home_streak), Modifier.weight(1f).fillMaxHeight()) { soft ->
-            Text(bigSmall("$days", stringResource(if (days > 1) R.string.unit_days else R.string.unit_day), soft), style = MaterialTheme.typography.displayMedium)
-            Spacer(Modifier.height(4.dp))
+    // The savings goal, on one line: its figures follow the eye like the balance.
+    val goal = model.goal
+    val goalLabel = stringResource(if (goal != null) R.string.home_goal_edit else R.string.home_goal_set)
+    Column(
+        Modifier.fillMaxWidth().clip(Shape).background(x.card).clickable(onClickLabel = goalLabel) { editGoal = true }
+            .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(if (days > 1) R.string.home_streak_calm else R.string.home_hello),
-                style = MaterialTheme.typography.bodyMedium, color = soft,
+                (if (goal != null) stringResource(R.string.home_goal_of, Fmt.usdWhole(goal.targetUsd)) else stringResource(R.string.home_goal)).uppercase(uiLocale()),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
             )
-        }
-
-        val goal = model.goal
-        StatTile(
-            if (goal != null) stringResource(R.string.home_goal_of, Fmt.usdWhole(goal.targetUsd)) else stringResource(R.string.home_goal),
-            Modifier.weight(1f).fillMaxHeight(),
-            onClick = { editGoal = true }, onClickLabel = stringResource(if (goal != null) R.string.home_goal_edit else R.string.home_goal_set),
-        ) { soft ->
             if (goal != null && snap != null) {
                 val p = goal.progress(snap.totalUsd)
-                Text(bigSmall("${(p * 100).toInt()}", stringResource(R.string.pct_unit), soft), style = MaterialTheme.typography.displayMedium)
-                Spacer(Modifier.height(10.dp))
-                SlantBar(p)
-                Spacer(Modifier.height(8.dp))
+                Text("${(p * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (p >= 1f) stringResource(R.string.home_goal_reached) else stringResource(R.string.home_goal_left, Fmt.usd(goal.targetUsd - snap.totalUsd)),
-                    style = MaterialTheme.typography.bodySmall, color = soft,
+                    " · " + when {
+                        p >= 1f -> stringResource(R.string.home_goal_reached)
+                        model.masked -> stringResource(R.string.home_goal_left, MASK_USD)
+                        else -> stringResource(R.string.home_goal_left, Fmt.usd(goal.targetUsd - snap.totalUsd))
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                Text("+", style = MaterialTheme.typography.displayMedium, color = x.accentText)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.home_goal_add), style = MaterialTheme.typography.bodyMedium, color = soft)
+                Text(stringResource(R.string.home_goal_add), style = MaterialTheme.typography.bodySmall, color = x.accentText)
             }
         }
-    }
-
-    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
-        Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = x.accentText, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(10.dp))
-        val facts = stringArrayResource(R.array.daily_facts)
-        Text(facts[DailyFacts.index(model.today, facts.size)], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (goal != null && snap != null) {
+            Spacer(Modifier.height(10.dp))
+            SlantBar(goal.progress(snap.totalUsd))
+        }
     }
 
     if (editGoal) GoalDialog(model.goal, onDismiss = { editGoal = false }, onSave = { model.updateGoal(it); editGoal = false })
