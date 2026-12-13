@@ -146,10 +146,7 @@
     <string name="lock_unlock">Unlock</string>
     <string name="lock_no_pin">Your phone no longer has a screen lock, so Serein can\'t protect itself. Add one in the phone\'s Settings.</string>
     <string name="continue_">Continue</string>
-    <string name="onb_tagline">Your Solana money, safe and clear</string>
-    <string name="onb_keys">Your keys stay in your wallet (the Seed Vault on a Seeker). Serein never sees them.</string>
-    <string name="onb_checked">Every send is checked before it leaves, and you see plainly what goes out.</string>
-    <string name="onb_private">No ads, no tracking. No email or phone number asked.</string>
+    <string name="onb_tagline">Solana wallet for Seeker</string>
     <string name="onb_start">Get started</string>
     <string name="onb_link_title">Link your wallet</string>
     <string name="onb_link_body">Your wallet will open (Seed Vault Wallet on the Seeker). Pick your account and sign in.</string>
@@ -158,15 +155,14 @@
     <string name="onb_link_nothing">Nothing leaves without your approval in the wallet.</string>
     <string name="onb_link_waiting">Waiting for your wallet…</string>
     <string name="onb_protect">Protect the app</string>
-    <string name="onb_linked">Wallet linked and verified: %1$s</string>
+    <string name="onb_linked">Wallet linked &amp; verified</string>
     <string name="onb_lock">Lock with fingerprint or PIN</string>
     <string name="onb_lock_when">Asked when opening and after 1 minute in the background.</string>
     <string name="onb_lock_no_pin">First add a screen lock to the phone.</string>
     <string name="onb_limit">Daily send limit</string>
     <string name="onb_limit_why">Even with your phone, no one will be able to send more.</string>
     <string name="limit_none">None</string>
-    <string name="onb_digest">Daily summary (optional)</string>
-    <string name="onb_digest_when">One calm notification at 9 a.m. Change it in Alerts.</string>
+    <string name="onb_digest_when">1 notification a day at %1$s · Change it in Alerts.</string>
     <string name="onb_go">Let\'s go</string>
     <string name="tab_home">Home</string>
     <string name="tab_assets">Assets</string>
@@ -781,4 +777,17 @@
     <string name="al_notif_off_sub">Allow them in the phone\'s settings so your price alerts and the sudden-withdrawal watch can reach you.</string>
     <string name="al_notif_open">Open settings</string>
     <string name="lk_paste_cd">Paste the link</string>
+    <string name="onb_keys_t">Your keys stay in your wallet</string>
+    <string name="onb_keys_d">In the Seed Vault on a Seeker. Serein never sees them.</string>
+    <string name="onb_checked_t">Every send checked first</string>
+    <string name="onb_checked_d">You see plainly what goes out, before it leaves.</string>
+    <string name="onb_private_t">Private by design</string>
+    <string name="onb_private_d">No ads, no tracking. No email or phone number asked.</string>
+    <string name="onb_step_connect">Connect</string>
+    <string name="onb_step_protect">Protection</string>
+    <string name="onb_link_sign_t">Free proof of ownership</string>
+    <string name="onb_link_read_t">Read-only by default</string>
+    <string name="onb_link_nothing_t">You approve every move</string>
+    <string name="onb_link_via">Connects through Seeker Connect · Mobile Wallet Adapter</string>
+    <string name="onb_notif_off">Notifications are off for Serein. You can allow them later in the phone\'s settings.</string>
 </resources>

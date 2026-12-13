@@ -8,6 +8,15 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.draw.clip
@@ -109,7 +118,7 @@ private fun LockScreen(activity: FragmentActivity) {
             Icon(Icons.Filled.Lock, contentDescription = null, tint = x.onAccent, modifier = Modifier.size(48.dp))
         }
         Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.lock_title).uppercase(), style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.lock_title).uppercase(uiLocale()), style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(10.dp))
         if (canLock) {
             Text(stringResource(R.string.lock_use), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -133,51 +142,53 @@ private fun Onboarding(model: WalletModel, activity: FragmentActivity) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UserMessage?>(null) }
-    BackHandler(enabled = step > 0) { step-- }
+    // Back leads from linking to the welcome. Once the wallet is linked there is no way back to a second sign-in.
+    BackHandler(enabled = step == 1 && !busy) { step = 0; error = null }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 16.dp)) {
-        // Steps 2 and 3 have a way back on screen, not only the phone's Back.
-        if (step > 0) {
-            IconButton(onClick = { step-- }, enabled = !busy, modifier = Modifier.offset(x = (-12).dp).size(52.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), modifier = Modifier.size(28.dp))
-            }
-            Spacer(Modifier.height(4.dp))
-        }
-        StepBars(step + 1)
-        Spacer(Modifier.height(28.dp))
-        when (step) {
-            0 -> {
-                Text(
-                    buildAnnotatedString { append("SEREIN"); withStyle(SpanStyle(color = LocalExtra.current.accentText)) { append(".") } },
-                    style = MaterialTheme.typography.displayLarge,
-                )
-                Spacer(Modifier.height(4.dp))
-                Tag(stringResource(R.string.onb_tagline))
-                Spacer(Modifier.height(28.dp))
-                Promise(stringResource(R.string.onb_keys))
-                Promise(stringResource(R.string.onb_checked))
-                Promise(stringResource(R.string.onb_private))
-                Spacer(Modifier.height(32.dp))
+    when (step) {
+        0 -> OnbScreen(
+            dock = {
                 PrimaryButton(stringResource(R.string.onb_start), onClick = { step = 1 })
-                Spacer(Modifier.height(12.dp))
                 // For anyone without a funded wallet (judges, the curious): every screen, nothing signed.
                 SecondaryButton(stringResource(R.string.demo_try), onClick = { model.startDemo() }, icon = Icons.Filled.PlayArrow)
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.demo_try_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            1 -> {
-                Text(stringResource(R.string.onb_link_title).uppercase(), style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(12.dp))
                 Text(
-                    stringResource(R.string.onb_link_body),
-                    style = MaterialTheme.typography.bodyLarge,
+                    stringResource(R.string.demo_try_why), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(12.dp))
-                Promise(stringResource(R.string.onb_link_sign))
-                Promise(stringResource(R.string.onb_link_read))
-                Promise(stringResource(R.string.onb_link_nothing))
-                Spacer(Modifier.height(24.dp))
-                error?.let { ErrorBox(it); Spacer(Modifier.height(16.dp)) }
+            },
+        ) {
+            Spacer(Modifier.height(12.dp))
+            // The app's own mark, as on the home screen of the phone.
+            Box(
+                Modifier.size(72.dp).clip(Shape).background(colorResource(R.color.launcher_bg)).semantics { contentDescription = "Serein" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(108.dp))
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(
+                buildAnnotatedString { append("SEREIN"); withStyle(SpanStyle(color = LocalExtra.current.accentText)) { append(".") } },
+                style = MaterialTheme.typography.displayLarge,
+            )
+            Spacer(Modifier.height(4.dp))
+            Tag(stringResource(R.string.onb_tagline))
+            Spacer(Modifier.height(28.dp))
+            Panel {
+                OnbLine(Icons.Filled.Lock, stringResource(R.string.onb_keys_t), stringResource(R.string.onb_keys_d))
+                PanelDivider(inset = 70.dp)
+                OnbLine(Icons.Filled.Shield, stringResource(R.string.onb_checked_t), stringResource(R.string.onb_checked_d))
+                PanelDivider(inset = 70.dp)
+                OnbLine(Icons.Filled.VisibilityOff, stringResource(R.string.onb_private_t), stringResource(R.string.onb_private_d))
+            }
+        }
+        1 -> OnbScreen(
+            top = {
+                IconButton(onClick = { step = 0; error = null }, enabled = !busy, modifier = Modifier.offset(x = (-12).dp).size(52.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), modifier = Modifier.size(28.dp))
+                }
+                StepBars(1, total = 2, name = stringResource(R.string.onb_step_connect))
+            },
+            dock = {
                 // Seeker Connect's own button: connects and signs in (Sign in with Solana) in one wallet trip.
                 SeekerConnectButton(
                     variant = SeekerConnectButtonVariant.SIGN_IN,
@@ -198,22 +209,67 @@ private fun Onboarding(model: WalletModel, activity: FragmentActivity) {
                         }
                     },
                 )
-                if (busy) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.onb_link_waiting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(
+                    stringResource(if (busy) R.string.onb_link_waiting else R.string.onb_link_via), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        ) {
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.onb_link_title).uppercase(uiLocale()), style = MaterialTheme.typography.headlineLarge)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.onb_link_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(20.dp))
+            Panel {
+                OnbLine(Icons.Filled.VerifiedUser, stringResource(R.string.onb_link_sign_t), stringResource(R.string.onb_link_sign))
+                PanelDivider(inset = 70.dp)
+                OnbLine(Icons.Filled.Visibility, stringResource(R.string.onb_link_read_t), stringResource(R.string.onb_link_read))
+                PanelDivider(inset = 70.dp)
+                OnbLine(Icons.Filled.TaskAlt, stringResource(R.string.onb_link_nothing_t), stringResource(R.string.onb_link_nothing))
             }
-            else -> ProtectStep(model, activity)
+            error?.let { Spacer(Modifier.height(16.dp)); ErrorBox(it) }
         }
+        else -> ProtectStep(model, activity)
     }
 }
 
+/** The first-run screens: what to read scrolls, the button to press stays at the bottom, under the thumb. */
 @Composable
-private fun Promise(text: String) {
-    Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = LocalExtra.current.accentText, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+private fun OnbScreen(
+    top: (@Composable ColumnScope.() -> Unit)? = null,
+    dock: @Composable ColumnScope.() -> Unit,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Gutter)) {
+        if (top != null) Column(Modifier.fillMaxWidth().padding(top = 4.dp), content = top)
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 14.dp),
+            content = body,
+        )
+        Column(
+            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = dock,
+        )
+    }
+}
+
+/** One line of a first-run panel: an icon in its square, a short title, what it means. */
+@Composable
+private fun OnbLine(icon: ImageVector, title: String, detail: String) {
+    val x = LocalExtra.current
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = x.accentText, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -223,49 +279,78 @@ private fun ProtectStep(model: WalletModel, activity: FragmentActivity) {
     var lock by remember { mutableStateOf(canLock) }
     var limit by remember { mutableStateOf<Double?>(500.0) }
     var reminder by remember { mutableStateOf(false) }
-    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> reminder = ok }
+    // Refused notifications: the summary stays off, and a quiet line says why.
+    var notifDenied by remember { mutableStateOf(false) }
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> reminder = ok; notifDenied = !ok }
+    val x = LocalExtra.current
 
-    Text(stringResource(R.string.onb_protect).uppercase(), style = MaterialTheme.typography.headlineLarge)
-    Spacer(Modifier.height(4.dp))
-    model.owner?.let { Text(stringResource(R.string.onb_linked, Fmt.short(it)), style = MaterialTheme.typography.bodyLarge, color = LocalExtra.current.positive) }
-    Spacer(Modifier.height(20.dp))
-
-    // The whole line is the switch, so a screen reader says its name and whether it is on.
-    Card {
-        ToggleRow(
-            stringResource(R.string.onb_lock), checked = lock, onChange = { lock = it }, enabled = canLock,
-            detail = stringResource(if (canLock) R.string.onb_lock_when else R.string.onb_lock_no_pin),
-        )
-    }
-    Spacer(Modifier.height(12.dp))
-    Card {
-        Text(stringResource(R.string.onb_limit), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.onb_limit_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(10.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(100.0, 500.0, 1000.0, null).forEach { v ->
-                Choice(v?.let { Fmt.usdWhole(it) } ?: stringResource(R.string.limit_none), selected = limit == v, onClick = { limit = v })
+    OnbScreen(
+        top = { Spacer(Modifier.height(8.dp)); StepBars(2, total = 2, name = stringResource(R.string.onb_step_protect)) },
+        dock = {
+            PrimaryButton(stringResource(R.string.onb_go), onClick = {
+                model.setLock(lock && canLock)
+                model.setLimit(limit)
+                model.setReminder(reminder)
+                AppLock.unlocked()
+                model.finishOnboarding()
+            })
+        },
+    ) {
+        Spacer(Modifier.height(20.dp))
+        Text(stringResource(R.string.onb_protect).uppercase(uiLocale()), style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(12.dp))
+        // The wallet is linked and its signature checked: said in green, with the address upright.
+        model.owner?.let { owner ->
+            Row(
+                Modifier.fillMaxWidth().clip(Shape).background(x.positive.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 12.dp)
+                    .semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = x.positive, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.onb_linked), style = MaterialTheme.typography.titleSmall, color = x.positive, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Text(Fmt.short(owner), style = mono(MaterialTheme.typography.bodyMedium))
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        // The whole line is the switch, so a screen reader says its name and whether it is on.
+        Panel {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                ToggleRow(
+                    stringResource(R.string.onb_lock), checked = lock, onChange = { lock = it }, enabled = canLock,
+                    detail = stringResource(if (canLock) R.string.onb_lock_when else R.string.onb_lock_no_pin),
+                )
+            }
+            PanelDivider()
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                // Named and timed as in Alerts, where it can be changed.
+                ToggleRow(
+                    stringResource(R.string.al_morning), checked = reminder,
+                    detail = stringResource(R.string.onb_digest_when, stringResource(R.string.hour_short, 9)),
+                    onChange = { on ->
+                        if (on && Build.VERSION.SDK_INT >= 33 && !Notifications.allowed(activity)) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else reminder = on
+                    },
+                )
+                if (notifDenied) {
+                    Spacer(Modifier.height(4.dp))
+                    InfoLine(stringResource(R.string.onb_notif_off))
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card {
+            Text(stringResource(R.string.onb_limit), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.onb_limit_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(100.0, 500.0, 1000.0, null).forEach { v ->
+                    Choice(v?.let { Fmt.usdWhole(it) } ?: stringResource(R.string.limit_none), selected = limit == v, onClick = { limit = v })
+                }
             }
         }
     }
-    Spacer(Modifier.height(12.dp))
-    Card {
-        ToggleRow(
-            stringResource(R.string.onb_digest), checked = reminder, detail = stringResource(R.string.onb_digest_when),
-            onChange = { on ->
-                if (on && Build.VERSION.SDK_INT >= 33 && !Notifications.allowed(activity)) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else reminder = on
-            },
-        )
-    }
-    Spacer(Modifier.height(28.dp))
-    PrimaryButton(stringResource(R.string.onb_go), onClick = {
-        model.setLock(lock && canLock)
-        model.setLimit(limit)
-        model.setReminder(reminder)
-        AppLock.unlocked()
-        model.finishOnboarding()
-    })
 }
 
 @Composable
