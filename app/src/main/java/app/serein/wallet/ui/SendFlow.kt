@@ -577,7 +577,10 @@ private fun RecipientBanner(r: Recipient, contact: String?, onChange: () -> Unit
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(stringResource(R.string.snd_to, label), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(Fmt.short(r.address), style = mono(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The short address under a name; without a name it is already the line above.
+            if (contact != null || r.skrName != null) {
+                Text(Fmt.short(r.address), style = mono(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         RowAction(stringResource(R.string.snd_change), todo = true, onClick = onChange)
     }
@@ -616,6 +619,8 @@ private fun TokenRow(h: Holding, price: Double?, masked: Boolean, onClick: () ->
 /** Puts "$" before the typed figure, or the token after it, without them being part of what is typed. */
 private class AmountUnit(private val prefix: String, private val suffix: String) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
+        // Nothing typed yet: the grey placeholder speaks alone, nothing is drawn over it.
+        if (text.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
         val out = AnnotatedString(prefix) + text + AnnotatedString(suffix)
         val n = text.length
         return TransformedText(out, object : OffsetMapping {
@@ -748,7 +753,7 @@ private fun SendTokenPicker(holdings: List<Holding>, current: String, masked: Bo
     }
     val q = query.trim()
     val shown = holdings
-        .filter { q.isEmpty() || it.symbol.contains(q, ignoreCase = true) || it.name.contains(q, ignoreCase = true) }
+        .filter { q.isEmpty() || it.symbol.contains(q, ignoreCase = true) || it.name.contains(q, ignoreCase = true) || it.mint.contains(q, ignoreCase = true) }
         .sortedByDescending { it.valueUsd ?: -1.0 }
     Panel {
         shown.forEachIndexed { i, h ->
