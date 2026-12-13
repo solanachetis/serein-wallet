@@ -146,7 +146,7 @@
     <string name="lock_unlock">Unlock</string>
     <string name="lock_no_pin">Your phone no longer has a screen lock, so Serein can\'t protect itself. Add one in the phone\'s Settings.</string>
     <string name="continue_">Continue</string>
-    <string name="onb_tagline">Solana wallet for Seeker</string>
+    <string name="onb_tagline">Your Solana money, safe and clear</string>
     <string name="onb_start">Get started</string>
     <string name="onb_link_title">Link your wallet</string>
     <string name="onb_link_body">Your wallet will open (Seed Vault Wallet on the Seeker). Pick your account and sign in.</string>

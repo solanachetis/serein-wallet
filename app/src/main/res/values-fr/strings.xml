@@ -141,7 +141,7 @@
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_no_pin">Ton téléphone n\'a plus de code de verrouillage, donc Serein ne peut pas se protéger. Ajoute un code dans les Réglages du téléphone.</string>
     <string name="continue_">Continuer</string>
-    <string name="onb_tagline">Wallet Solana pour Seeker</string>
+    <string name="onb_tagline">Ton argent Solana, sûr et clair</string>
     <string name="onb_start">Commencer</string>
     <string name="onb_link_title">Relie ton wallet</string>
     <string name="onb_link_body">Ton wallet va s\'ouvrir (Seed Vault Wallet sur le Seeker). Choisis ton compte et connecte-toi.</string>
