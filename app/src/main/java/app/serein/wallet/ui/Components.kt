@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -268,9 +269,12 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
     }
 }
 
-/** A big action: Envoyer is the yellow one, Recevoir and Échanger are anthracite with a yellow icon. */
+/**
+ * A big action: Envoyer is the yellow one, Recevoir and Échanger are anthracite with a yellow icon.
+ * [muted] greys it out (sends paused) while it can still be touched to read why.
+ */
 @Composable
-fun BigAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false) {
+fun BigAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false, muted: Boolean = false) {
     val x = LocalExtra.current
     Column(
         modifier
@@ -282,11 +286,11 @@ fun BigAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: M
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (primary) x.onAccent else x.accentText, modifier = Modifier.size(32.dp))
+        Icon(icon, contentDescription = null, tint = when { primary -> x.onAccent; muted -> MaterialTheme.colorScheme.onSurfaceVariant; else -> x.accentText }, modifier = Modifier.size(32.dp))
         Spacer(Modifier.height(6.dp))
         Text(
             label.uppercase(uiLocale()), style = MaterialTheme.typography.labelLarge, maxLines = 1,
-            color = if (primary) x.onAccent else MaterialTheme.colorScheme.onSurface,
+            color = when { primary -> x.onAccent; muted -> MaterialTheme.colorScheme.onSurfaceVariant; else -> MaterialTheme.colorScheme.onSurface },
         )
     }
 }
@@ -644,7 +648,7 @@ fun CoinGeckoCredit(modifier: Modifier = Modifier) {
  * The clock ticks every 30 s, so the note appears (and its minutes move) while the screen stays open.
  */
 @Composable
-fun StaleNote(at: Long) {
+fun StaleNote(at: Long, onRefresh: (() -> Unit)? = null) {
     val now by produceState(System.currentTimeMillis(), at) {
         while (true) {
             value = System.currentTimeMillis()
@@ -652,7 +656,22 @@ fun StaleNote(at: Long) {
         }
     }
     if (at <= 0 || now - at < 3 * 60_000) return
-    Text(stringResource(R.string.updated_ago, Fmt.ago(at, now).text()), style = MaterialTheme.typography.bodyMedium, color = LocalExtra.current.warn)
+    val x = LocalExtra.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.updated_ago, Fmt.ago(at, now).text()), style = MaterialTheme.typography.bodyMedium, color = x.warn)
+        if (onRefresh != null) {
+            // One touch to read the wallet again, without hunting for the gesture.
+            Spacer(Modifier.width(4.dp))
+            Row(
+                Modifier.heightIn(min = 48.dp).clip(Shape).clickable(role = Role.Button, onClick = onRefresh).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Refresh, contentDescription = null, tint = x.warn, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.refresh), style = MaterialTheme.typography.titleSmall, color = x.warn)
+            }
+        }
+    }
 }
 
 private object Logos {

@@ -622,7 +622,6 @@
     <string name="home_quick_new">New</string>
     <string name="home_quick_new_sub">QR / .skr</string>
     <string name="home_quick_new_cd">New send</string>
-    <string name="home_quick_empty">After a send, save the person as a contact: they will show up here.</string>
     <string name="home_check_title">Check a token before buying</string>
     <string name="home_check_sub">QR code, name or address: the verdict in seconds</string>
     <string name="home_board">Your board</string>
@@ -762,4 +761,10 @@
     <string name="snd_on_way">On its way</string>
     <string name="snd_view_activity">View in Activity</string>
     <string name="snd_save">Save</string>
+    <!-- Home: compact quick send, paused sends -->
+    <string name="home_quick_first">Send to a new address</string>
+    <string name="home_quick_first_sub">QR code, address or .skr name. Save the person after sending.</string>
+    <string name="home_paused_title">Sends &amp; swaps are paused</string>
+    <string name="home_paused_sub">Nothing can leave your wallet right now.</string>
+    <string name="home_paused_open">Open</string>
 </resources>

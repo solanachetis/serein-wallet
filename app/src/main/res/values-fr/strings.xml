@@ -617,7 +617,6 @@
     <string name="home_quick_new">Nouveau</string>
     <string name="home_quick_new_sub">QR / .skr</string>
     <string name="home_quick_new_cd">Nouvel envoi</string>
-    <string name="home_quick_empty">Après un envoi, enregistre la personne en contact : elle apparaîtra ici.</string>
     <string name="home_check_title">Vérifier un jeton avant d\'acheter</string>
     <string name="home_check_sub">QR code, nom ou adresse : le verdict en quelques secondes</string>
     <string name="home_board">Ton tableau</string>
@@ -757,4 +756,10 @@
     <string name="snd_on_way">En route</string>
     <string name="snd_view_activity">Voir dans Activité</string>
     <string name="snd_save">Enregistrer</string>
+    <!-- Accueil : envoi rapide compact, envois en pause -->
+    <string name="home_quick_first">Envoyer à une nouvelle adresse</string>
+    <string name="home_quick_first_sub">QR code, adresse ou nom .skr. Enregistre la personne après l\'envoi.</string>
+    <string name="home_paused_title">Envois et échanges en pause</string>
+    <string name="home_paused_sub">Rien ne peut quitter ton wallet pour le moment.</string>
+    <string name="home_paused_open">Ouvrir</string>
 </resources>
