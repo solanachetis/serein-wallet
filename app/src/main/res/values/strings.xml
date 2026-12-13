@@ -732,4 +732,34 @@
     <string name="swd_copy">Copy</string>
     <string name="swd_estimated">estimated value</string>
     <string name="swd_view">View my %1$s</string>
+    <!-- Send, redesigned: two steps, a review, a receipt -->
+    <string name="snd_step_recipient">Recipient</string>
+    <string name="snd_step_amount">Token &amp; amount</string>
+    <string name="snd_next_token">Next · Choose token</string>
+    <string name="snd_paste_cd">Paste the address</string>
+    <string name="snd_scan_cd">Scan a QR code</string>
+    <string name="snd_to">To %1$s</string>
+    <string name="snd_change">Change</string>
+    <string name="snd_change_cd">Change the recipient</string>
+    <string name="snd_token">Token</string>
+    <string name="snd_pick_token">Token to send</string>
+    <string name="snd_hidden_tokens">Tokens marked suspicious are not offered here.</string>
+    <string name="snd_amount_title">Amount to send</string>
+    <string name="snd_switch_cd">Switch between dollars and %1$s</string>
+    <string name="snd_type_in">Type in %1$s</string>
+    <string name="snd_type_in_dollars">Type in dollars</string>
+    <string name="snd_limit_left">Daily limit left</string>
+    <string name="snd_limit_today">%1$s today</string>
+    <string name="snd_review_title">Review send</string>
+    <string name="snd_confirm_below">%1$s (confirm below)</string>
+    <string name="snd_sim_title">Simulated on Solana</string>
+    <string name="snd_sim_only">Only %1$s and the fee will leave your wallet.</string>
+    <string name="snd_confirm_how">Ask the recipient for the first 4 and last 4 characters of their address, then tap the matching one.</string>
+    <string name="snd_address_ok">Address confirmed · %1$s</string>
+    <string name="snd_sent">You sent</string>
+    <string name="snd_to_label">To</string>
+    <string name="snd_delivered">Delivered</string>
+    <string name="snd_on_way">On its way</string>
+    <string name="snd_view_activity">View in Activity</string>
+    <string name="snd_save">Save</string>
 </resources>

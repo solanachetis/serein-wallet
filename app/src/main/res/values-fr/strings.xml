@@ -727,4 +727,34 @@
     <string name="swd_copy">Copier</string>
     <string name="swd_estimated">valeur estimée</string>
     <string name="swd_view">Voir mon solde %1$s</string>
+    <!-- Envoi refait : deux étapes, une vérification, un reçu -->
+    <string name="snd_step_recipient">Destinataire</string>
+    <string name="snd_step_amount">Jeton et montant</string>
+    <string name="snd_next_token">Suivant · Choisir le jeton</string>
+    <string name="snd_paste_cd">Coller l\'adresse</string>
+    <string name="snd_scan_cd">Scanner un QR code</string>
+    <string name="snd_to">À %1$s</string>
+    <string name="snd_change">Changer</string>
+    <string name="snd_change_cd">Changer de destinataire</string>
+    <string name="snd_token">Jeton</string>
+    <string name="snd_pick_token">Jeton à envoyer</string>
+    <string name="snd_hidden_tokens">Les jetons signalés comme suspects ne sont pas proposés ici.</string>
+    <string name="snd_amount_title">Montant à envoyer</string>
+    <string name="snd_switch_cd">Passer des dollars à %1$s</string>
+    <string name="snd_type_in">Saisir en %1$s</string>
+    <string name="snd_type_in_dollars">Saisir en dollars</string>
+    <string name="snd_limit_left">Reste de la limite du jour</string>
+    <string name="snd_limit_today">%1$s aujourd\'hui</string>
+    <string name="snd_review_title">Vérifie l\'envoi</string>
+    <string name="snd_confirm_below">%1$s (à confirmer plus bas)</string>
+    <string name="snd_sim_title">Simulé sur Solana</string>
+    <string name="snd_sim_only">Seuls %1$s et les frais quitteront ton wallet.</string>
+    <string name="snd_confirm_how">Demande au destinataire les 4 premiers et les 4 derniers caractères de son adresse, puis touche celle qui correspond.</string>
+    <string name="snd_address_ok">Adresse confirmée · %1$s</string>
+    <string name="snd_sent">Tu as envoyé</string>
+    <string name="snd_to_label">À</string>
+    <string name="snd_delivered">Reçu</string>
+    <string name="snd_on_way">En route</string>
+    <string name="snd_view_activity">Voir dans Activité</string>
+    <string name="snd_save">Enregistrer</string>
 </resources>

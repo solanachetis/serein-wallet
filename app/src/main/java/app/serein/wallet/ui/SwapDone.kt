@@ -194,7 +194,7 @@ fun SwapDone(model: WalletModel, r: SwapReceipt, confirmed: Boolean?) {
 }
 
 @Composable
-private fun ReceiptSide(image: String?, symbol: String, label: String, amount: String, big: Boolean, right: String?, note: String?) {
+internal fun ReceiptSide(image: String?, symbol: String, label: String, amount: String, big: Boolean, right: String?, note: String?) {
     val x = LocalExtra.current
     Row(Modifier.fillMaxWidth().padding(16.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         TokenLogo(image, symbol, size = 38.dp)
@@ -219,8 +219,9 @@ private fun ReceiptSide(image: String?, symbol: String, label: String, amount: S
     }
 }
 
+/** A small text action with its icon, at the end of a receipt line (Copy, Solscan). */
 @Composable
-private fun SmallAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+internal fun SmallAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Row(
         Modifier.heightIn(min = 48.dp).clip(Shape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

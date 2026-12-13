@@ -342,15 +342,21 @@ fun SlantBar(progress: Float, modifier: Modifier = Modifier) {
     )
 }
 
-/** Where the person is in a flow: one slanted bar per step, filled up to [step] (counted from 1). */
+/**
+ * Where the person is in a flow: one slanted bar per step, filled up to [step] (counted from 1),
+ * and the step's name after "Step 1 of 2" when given.
+ */
 @Composable
-fun StepBars(step: Int, total: Int = 3) {
+fun StepBars(step: Int, total: Int = 3, name: String? = null) {
     Column(Modifier.semantics(mergeDescendants = true) {}) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(total) { i -> SlantBar(if (i < step) 1f else 0f, Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.step_of, step, total), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.step_of, step, total) + (name?.let { " · $it" } ?: ""),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
