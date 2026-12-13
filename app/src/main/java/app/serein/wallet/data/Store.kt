@@ -161,7 +161,7 @@ class Store(context: Context) {
         get() = read("activity", ListSerializer(ActivityLine.serializer())).orEmpty()
         set(v) = write("activity", ListSerializer(ActivityLine.serializer()), v)
 
-    /** Forgets the wallet: used by "Délier ce wallet". Settings like the lock stay. */
+    /** Forgets the wallet: used by "Unlink this wallet from Serein". Settings like the lock stay. */
     fun forgetWallet() {
         prefs.edit().remove("owner").remove("authToken").remove("walletName").remove("snapshot").remove("activity")
             .remove("pastRecipients").putBoolean("onboarded", false).apply()

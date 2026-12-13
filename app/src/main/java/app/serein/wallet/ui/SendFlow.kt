@@ -423,7 +423,7 @@ fun SendFlow(model: WalletModel, to: String? = null) {
                         Text(stringResource(R.string.send_type_number), style = MaterialTheme.typography.bodyLarge, color = LocalExtra.current.negative)
                     }
                     Text(
-                        stringResource(R.string.send_available, Fmt.token(h.amount, h.symbol)) + (price?.let { " (${Fmt.usd(h.amount * it)})" } ?: ""),
+                        stringResource(R.string.send_available, if (model.masked) "$MASK ${h.symbol}" else Fmt.token(h.amount, h.symbol) + (price?.let { " (${Fmt.usd(h.amount * it)})" } ?: "")),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

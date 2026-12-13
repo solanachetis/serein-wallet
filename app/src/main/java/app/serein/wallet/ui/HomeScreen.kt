@@ -282,13 +282,15 @@ private fun Board(model: WalletModel, activity: FragmentActivity) {
                 (if (goal != null) stringResource(R.string.home_goal_of, Fmt.usdWhole(goal.targetUsd)) else stringResource(R.string.home_goal)).uppercase(uiLocale()),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
             )
-            if (goal != null && snap != null) {
+            if (goal != null && snap != null && model.masked) {
+                // With amounts hidden, the progress hides too: next to the target, it would give the balance away.
+                Text(MASK, style = MaterialTheme.typography.titleMedium)
+            } else if (goal != null && snap != null) {
                 val p = goal.progress(snap.totalUsd)
                 Text("${(p * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
                 Text(
                     " · " + when {
                         p >= 1f -> stringResource(R.string.home_goal_reached)
-                        model.masked -> stringResource(R.string.home_goal_left, MASK_USD)
                         else -> stringResource(R.string.home_goal_left, Fmt.usd(goal.targetUsd - snap.totalUsd))
                     },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -297,7 +299,7 @@ private fun Board(model: WalletModel, activity: FragmentActivity) {
                 Text(stringResource(R.string.home_goal_add), style = MaterialTheme.typography.bodySmall, color = x.accentText)
             }
         }
-        if (goal != null && snap != null) {
+        if (goal != null && snap != null && !model.masked) {
             Spacer(Modifier.height(10.dp))
             SlantBar(goal.progress(snap.totalUsd))
         }

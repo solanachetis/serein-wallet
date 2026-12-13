@@ -126,6 +126,7 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
     var signature by remember { mutableStateOf<String?>(null) }
     var confirmed by remember { mutableStateOf<Boolean?>(null) }
     var attempt by remember { mutableStateOf(0) }
+    var receipt by remember { mutableStateOf<SwapReceipt?>(null) }
 
     // Back closes an open token list before it leaves the swap.
     BackHandler(enabled = picker != null) { picker = null }
@@ -158,12 +159,19 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
         }
     }
 
+    // After the swap: its receipt, with the actions anchored under the thumb.
+    val done = receipt
+    if (signature != null && done != null) {
+        SwapDone(model, done, confirmed)
+        return
+    }
+
     ScreenColumn {
         val open = picker
         if (open != null && give != null) {
             Header(stringResource(if (open == Picker.GIVE) R.string.swap_pick_give else R.string.swap_pick_receive), onBack = { picker = null })
             if (open == Picker.GIVE) {
-                GivePicker(gives, give.key) { key -> giveKey = key; picker = null }
+                GivePicker(gives, give.key, model.masked) { key -> giveKey = key; picker = null }
             } else {
                 TokenFinder(model, mine = gives.filter { it.mint != give.mint }, exclude = give.mint) { side, check ->
                     chosen = side
@@ -213,7 +221,7 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
                 Spacer(Modifier.height(6.dp))
                 // What the wallet holds, and what that is worth: the same line as in Send.
                 Text(
-                    stringResource(R.string.send_available, Fmt.token(give.amount, give.symbol)) + (give.priceUsd?.let { " (${Fmt.usd(give.amount * it)})" } ?: ""),
+                    stringResource(R.string.send_available, if (model.masked) "$MASK ${give.symbol}" else Fmt.token(give.amount, give.symbol) + (give.priceUsd?.let { " (${Fmt.usd(give.amount * it)})" } ?: "")),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -339,6 +347,17 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
                         if (model.demo) { demoTried = true; return@PrimaryButton }
                         // Paused from the Security screen: nothing leaves, whatever the screen shows.
                         if (model.sendsPaused) return@PrimaryButton
+                        // What leaves and what arrives, kept for the receipt while the wallet refreshes.
+                        val gotNow = pv.into(receive.mint)
+                        val arrives = if (gotNow > 0) gotNow else fromBaseUnits(o.outUnits!!, receive.decimals)
+                        val receivePrice = receive.price ?: snap?.holding(receive.mint)?.priceUsd
+                        fun receiptFor(sig: String) = SwapReceipt(
+                            giveSymbol = give.symbol, giveImage = give.image, giveAmount = amount, giveUsd = give.priceUsd?.let { amount * it },
+                            receiveMint = receive.mint, receiveSymbol = receive.symbol, receiveImage = receive.image,
+                            receiveAmount = arrives, receiveUsd = receivePrice?.let { arrives * it },
+                            feeLamports = pv.feeLamports, solPrice = snap?.holding(Programs.WSOL_MINT)?.priceUsd,
+                            at = System.currentTimeMillis(), signature = sig,
+                        )
                         scope.launch {
                             busy = true
                             error = null
@@ -346,6 +365,7 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
                                 val signed = model.app.wallet.signOnly(sender, owner, Operations.fromBase64(o.transaction!!))
                                 val r = withContext(Dispatchers.IO) { model.app.swaps.execute(Operations.base64(signed), o.requestId ?: "") }
                                 if (!r.ok || r.signature == null) throw if (r.error?.contains("expired", true) == true || r.error?.contains("blockhash", true) == true) Messages.EXPIRED else Messages.PRICE_MOVED
+                                receipt = receiptFor(r.signature)
                                 signature = r.signature
                                 confirmed = withContext(Dispatchers.IO) { model.app.operations.waitConfirmed(r.signature) }
                                 model.refresh()
@@ -371,13 +391,13 @@ fun SwapScreen(model: WalletModel, mint: String? = null) {
 
 /** All the tokens the wallet can give, with what each is worth. */
 @Composable
-private fun GivePicker(gives: List<Holding>, current: String, onPick: (String) -> Unit) {
+private fun GivePicker(gives: List<Holding>, current: String, masked: Boolean, onPick: (String) -> Unit) {
     val x = LocalExtra.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         gives.forEach { h ->
             TokenCard(
                 h.image, h.symbol, h.title(),
-                Fmt.token(h.amount, h.symbol) + (h.valueUsd?.let { "  ·  ${Fmt.usd(it)}" } ?: ""),
+                if (masked) "$MASK ${h.symbol}" else Fmt.token(h.amount, h.symbol) + (h.valueUsd?.let { "  ·  ${Fmt.usd(it)}" } ?: ""),
                 note = if (h.key == current) stringResource(R.string.swap_selected) to x.positive else null,
                 busy = false,
             ) { onPick(h.key) }

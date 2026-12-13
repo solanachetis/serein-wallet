@@ -24,16 +24,15 @@ android {
     namespace = "app.serein.wallet"
     compileSdk = 37
 
-    // Only the two languages Serein is written in: libraries' other translations stay out of the APK.
-    // Serein is in English only, whatever the phone's language.
+    // Serein is in English only, whatever the phone's language: libraries' other translations stay out of the APK.
     androidResources { localeFilters += listOf("en") }
 
     defaultConfig {
         applicationId = "app.serein.wallet"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     signingConfigs {

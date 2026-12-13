@@ -211,7 +211,6 @@ object TokenSafety {
     private val REAL_SITES = listOf("solanamobile.com", "solana.com", "jup.ag", "phantom.com", "phantom.app", "solflare.com", "coingecko.com", "solscan.io", "magiceden.io", "tensor.trade")
     val BLOCKED_SITES: Set<String> = setOf("solana-mobile.app", "seeker-airdrop.com", "jup-ag.app", "phantom-wallet.app")
 
-    /** For a link found in a QR code: null if the site looks fine, a warning otherwise. */
     /** The official site of a well-known Solana name, over https: "jup.ag", "app.phantom.com". */
     fun isRealSite(url: String): Boolean {
         if (!url.trim().startsWith("https://", ignoreCase = true)) return false
@@ -219,6 +218,7 @@ object TokenSafety {
         return REAL_SITES.any { host == it || host.endsWith(".$it") }
     }
 
+    /** For a link found in a QR code: null if the site looks fine, a warning otherwise. */
     fun siteWarning(url: String): Txt? {
         val host = runCatching { java.net.URI(url.trim()).host?.lowercase()?.removePrefix("www.") }.getOrNull()
             ?: return Txt(R.string.site_unreadable)

@@ -5,7 +5,7 @@
 <title>Serein — visuels du store</title>
 <!--
   Renders the dApp Store visuals. Open through a local server at the project root, e.g.
-  visuals.html?shot=1 (1080x1920), ?icon (512x512), ?banner (1200x600). See ../make-visuals.ps1.
+  visuals.html?shot=1 (1080x1920), ?icon (512x512), ?banner (1200x600), ?og (1200x630, site link preview). See ../make-visuals.ps1.
 -->
 <style>
   @font-face { font-family: "Barlow Condensed"; src: url("../../site/fonts/barlow-condensed-black-italic.ttf"); font-weight: 900; font-style: italic; }
@@ -47,6 +47,20 @@
     border: 3px solid var(--contour); border-radius: 34px; overflow: hidden; background: var(--tuile);
   }
   .banner .screen img { display: block; width: 100%; }
+
+  /* 1200 x 630 link preview for the site (Open Graph / X card), in English. */
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  .og .text { position: absolute; left: 80px; top: 70px; width: 660px; }
+  .og .mark { width: 92px; height: 92px; display: block; }
+  .og .word { margin: 26px 0 0; font: italic 900 168px/.84 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .og .word span { color: var(--jaune); }
+  .og .line { margin: 24px 0 0; font: italic 800 54px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .og .sub { margin: 20px 0 0; font: 400 26px/1.35 "Montserrat", sans-serif; color: var(--gris); }
+  .og .screen {
+    position: absolute; left: 800px; top: 60px; width: 330px; height: 640px;
+    border: 3px solid var(--contour); border-radius: 34px; overflow: hidden; background: var(--tuile);
+  }
+  .og .screen img { display: block; width: 100%; }
 </style>
 </head>
 <body>
@@ -63,10 +77,20 @@ const SHOTS = [
 const q = new URLSearchParams(location.search);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 if (q.has("icon")) {
-  document.body.innerHTML = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="15 15 78 78">
-    <rect x="15" y="15" width="78" height="78" fill="#16191C"/>
-    <path fill="#FFD600" d="M54,27L77,36L77,54C77,69 67,79 54,83C41,79 31,69 31,54L31,36Z"/>
-    <path d="M43,55L51,63L66,46" fill="none" stroke="#16191C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  document.body.innerHTML = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+    <rect width="108" height="108" fill="#16191C"/>
+    <path fill="#FFD600" d="M40,22 L82,22 L79.30,34 L50.20,34 L48.30,42.50 L72.50,42.50 L70.20,52.50 L33.20,52.50 Z"/>
+    <path fill="#FFFFFF" d="M68,86 L26,86 L28.70,74 L57.80,74 L59.70,65.50 L35.50,65.50 L37.80,55.50 L74.80,55.50 Z"/></svg>`;
+} else if (q.has("og")) {
+  document.body.innerHTML = `<div class="og">
+    <div class="text">
+      <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="22 18 64 72" aria-hidden="true">
+        <path fill="#FFD600" d="M40,22 L82,22 L79.30,34 L50.20,34 L48.30,42.50 L72.50,42.50 L70.20,52.50 L33.20,52.50 Z"/>
+        <path fill="#FFFFFF" d="M68,86 L26,86 L28.70,74 L57.80,74 L59.70,65.50 L35.50,65.50 L37.80,55.50 L74.80,55.50 Z"/></svg>
+      <p class="word">Serein<span>.</span></p>
+      <p class="line">Checked before every send.</p>
+      <p class="sub">A Solana wallet app for the Seeker. Your keys stay in the Seed Vault.</p></div>
+    <div class="screen"><img src="../../site/img/home.jpg" alt=""></div></div>`;
 } else if (q.has("banner")) {
   document.body.innerHTML = `<div class="banner">
     <div class="text"><span class="tag">Wallet Solana pour le Seeker</span>

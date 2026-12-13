@@ -143,7 +143,7 @@ internal fun TokenSearch(
             SectionTitle(stringResource(R.string.swap_mine))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 mine.forEach { h ->
-                    TokenCard(h.image, h.symbol, h.title(), Fmt.token(h.amount, h.symbol), note = null, busy = picking == h.mint, onClick = if (picking != null) null else { { onMine(h) } })
+                    TokenCard(h.image, h.symbol, h.title(), if (model.masked) "$MASK ${h.symbol}" else Fmt.token(h.amount, h.symbol), note = null, busy = picking == h.mint, onClick = if (picking != null) null else { { onMine(h) } })
                 }
             }
         }

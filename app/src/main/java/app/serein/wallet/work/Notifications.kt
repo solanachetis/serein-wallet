@@ -168,7 +168,9 @@ class DailySummaryWorker(context: Context, params: WorkerParameters) : Coroutine
             val snap = owner?.let { o -> runCatching { app.loader.load(o, store.reported, store.snapshot) }.getOrNull() }
             snap?.let { store.snapshot = it; BalanceWidget.refresh(applicationContext) }
             val ctx = applicationContext
-            val text = (snap ?: store.snapshot)?.let { s ->
+            // Street mode or a hidden amount: the balance stays off the lock screen, like on the widget.
+            val hide = store.streetMode || store.hideAmounts || store.hideWidgetAmount
+            val text = (if (hide) null else snap ?: store.snapshot)?.let { s ->
                 s.change24hPct?.let { ctx.getString(R.string.ntf_daily_balance_pct, Fmt.usd(s.totalUsd), Fmt.pct(it)) }
                     ?: ctx.getString(R.string.ntf_daily_balance, Fmt.usd(s.totalUsd))
             } ?: ctx.getString(R.string.ntf_daily_plain)

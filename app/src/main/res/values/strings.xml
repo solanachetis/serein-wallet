@@ -534,13 +534,13 @@
     <string name="mc_freeze_fact">Freeze by its creator</string>
     <string name="mc_freeze_no">Impossible</string>
     <string name="mc_freeze_yes">Possible</string>
-    <string name="mc_not_listed_line">No market CoinGecko follows trades this token.</string>
+    <string name="mc_not_listed_line">No market tracked by CoinGecko trades this token.</string>
     <string name="mc_well_known">Well-known token: Serein knows its one real address.</string>
     <string name="mc_all_clear">Nothing unusual in its market.</string>
     <string name="mc_honeypot">Can be bought, not sold</string>
     <string name="mc_honeypot_why">CoinGecko flags this token as a trap: once you hold it, you can\'t sell it.</string>
     <string name="mc_not_listed">No market found</string>
-    <string name="mc_not_listed_why">No market CoinGecko follows trades it. It has no real price and may be impossible to sell.</string>
+    <string name="mc_not_listed_why">No market tracked by CoinGecko trades it. It has no real price and may be impossible to sell.</string>
     <string name="mc_no_liquidity">Almost no money behind it</string>
     <string name="mc_no_liquidity_why">Only %1$s of reserve to sell into: selling even a little can crash the price, or fail.</string>
     <string name="mc_small_liquidity">Small market</string>
@@ -716,7 +716,20 @@
     <string name="sec_limit_street">Street mode: %1$s a day at most</string>
     <string name="sec_limit_left">%1$s/day in street mode · %2$s left today</string>
     <string name="sec_fold_linked">Linked wallet · Contacts · Reported tokens</string>
-    <string name="sec_fold_privacy">Privacy, widget and licences</string>
+    <string name="sec_fold_privacy">Privacy, widget and licenses</string>
     <string name="ck_known_why">Serein knows its one real address: this is not a copy. Its price can still go down.</string>
     <string name="lk_skr">%1$s is a Seeker ID name, not a site. To send to this person, type it in Send: Serein will show you the address it points to.</string>
+    <string name="swd_confirmed">Confirmed</string>
+    <string name="swd_pending">Pending</string>
+    <string name="swd_when">Today · %1$s · Final on Solana</string>
+    <string name="swd_gave">You gave</string>
+    <string name="swd_received">You received</string>
+    <string name="swd_in_wallet">in your wallet</string>
+    <string name="swd_rate">Rate</string>
+    <string name="swd_check">Serein check</string>
+    <string name="swd_checked">Checked before signing</string>
+    <string name="swd_receipt">Receipt · %1$s</string>
+    <string name="swd_copy">Copy</string>
+    <string name="swd_estimated">estimated value</string>
+    <string name="swd_view">View my %1$s</string>
 </resources>

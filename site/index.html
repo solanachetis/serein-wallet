@@ -1,117 +1,148 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Serein — le wallet Solana qui vérifie avant chaque envoi</title>
-  <meta name="description" content="Serein est un wallet Solana pour le Seeker. Il vérifie chaque envoi sur le réseau avant ta signature. Tes clés restent dans le Seed Vault.">
+  <title>Serein — the Solana wallet that checks before every send</title>
+  <meta name="description" content="Serein is a Solana wallet app for the Seeker. It checks every send on the network before you sign, checks tokens and links with CoinGecko data, and leaves your keys in the Seed Vault.">
   <meta name="theme-color" content="#101315">
+  <link rel="canonical" href="https://serein.men/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serein">
+  <meta property="og:url" content="https://serein.men/">
+  <meta property="og:title" content="Serein — the Solana wallet that checks before every send">
+  <meta property="og:description" content="A Solana wallet app for the Seeker. Every send checked on the network before you sign, tokens and links checked with CoinGecko data. Your keys stay in the Seed Vault.">
+  <meta property="og:image" content="https://serein.men/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Serein. Checked before every send. The Serein home screen with demo data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Serein — the Solana wallet that checks before every send">
+  <meta name="twitter:description" content="A Solana wallet app for the Seeker. Every send checked on the network before you sign. Your keys stay in the Seed Vault.">
+  <meta name="twitter:image" content="https://serein.men/og.png">
+  <meta name="twitter:image:alt" content="Serein. Checked before every send. The Serein home screen with demo data.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/barlow-condensed-black-italic.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#contenu">Aller au contenu</a>
+  <a class="skip" href="#content">Skip to content</a>
 
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="./" aria-label="Serein, accueil">Serein<span>.</span></a>
+      <a class="brand" href="./" aria-label="Serein, home">Serein<span>.</span></a>
       <nav aria-label="Pages">
         <ul>
-          <li><a href="confidentialite.html">Confidentialité</a></li>
-          <li><a href="conditions.html">Conditions</a></li>
+          <li><a href="https://github.com/solanachetis/serein-wallet" rel="noopener">GitHub</a></li>
+          <li><a href="confidentialite.html">Privacy</a></li>
+          <li><a href="conditions.html">Terms</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="contenu">
+  <main id="content">
     <section class="hero">
       <div class="wrap">
         <div>
-          <p class="tag">Wallet Solana pour le Seeker</p>
-          <h1>Vérifié avant chaque envoi.</h1>
-          <p class="lead">Serein relie le wallet de ton Seeker et contrôle chaque envoi sur le réseau <strong>avant que tu signes</strong>. Tu vois ce qui va vraiment partir. Tes clés restent dans le Seed Vault.</p>
-          <div class="actions">
-            <p class="soon">Bientôt sur le Solana dApp Store</p>
-            <a href="confidentialite.html">Ce que Serein garde (presque rien)</a>
+          <p class="tag">Solana wallet for the Seeker</p>
+          <h1>Checked before every send.</h1>
+          <p class="lead">Serein links your Seeker's wallet through <strong>Seeker Connect</strong> (Mobile Wallet Adapter) and checks every send and swap on the network <strong>before you sign</strong>. You see what will really leave. Your keys stay in the Seed Vault.</p>
+          <div class="cta">
+            <a class="btn" href="https://github.com/solanachetis/serein-wallet/releases/latest" rel="noopener">Download the APK</a>
+            <a class="btn btn-ghost" href="https://github.com/solanachetis/serein-wallet" rel="noopener">Source on GitHub</a>
           </div>
+          <p class="note">No funded wallet? Tap <strong>Try the demo wallet</strong> on the first screen: every screen, made-up data, nothing signed.</p>
+          <p class="soon">Coming soon to the Solana dApp Store</p>
         </div>
         <figure class="phone">
-          <img src="img/accueil.jpg" width="640" height="1328" alt="Écran d'accueil de Serein : solde total, boutons Envoyer, Recevoir et Échanger, prix du SOL et état de la sécurité. Données de démonstration.">
+          <img src="img/home.jpg" width="640" height="1333" alt="Serein home screen: $884.16 balance, Send, Receive and Swap buttons, quick send to Marc and Léa, and a card to check a token before buying. Demo data.">
         </figure>
       </div>
     </section>
 
-    <section class="board" aria-labelledby="controles">
+    <section class="board" aria-labelledby="checks">
       <div class="wrap">
         <div class="section-head">
-          <p class="tag">Le tableau</p>
-          <h2 id="controles">Cinq contrôles entre toi et une erreur</h2>
+          <p class="tag">The board</p>
+          <h2 id="checks">Five checks between you and a mistake</h2>
         </div>
         <div class="split">
           <ol class="checks">
             <li>
-              <h3>L'envoi testé sur le réseau</h3>
-              <p>Avant ta signature, Serein fait tourner l'envoi sur le réseau Solana sans rien envoyer. Il te montre ce qui quittera vraiment ton wallet, frais compris. Si plus d'argent partirait que prévu, il bloque.</p>
+              <h3>Every send tried on the network</h3>
+              <p>Before you sign, Serein runs the send on Solana without sending anything. It shows what will really leave your wallet, fee included. If more would leave than you asked, it stops.</p>
             </li>
             <li>
-              <h3>L'adresse confirmée</h3>
-              <p>Avant d'envoyer, tu touches le début et la fin de l'adresse que le destinataire t'a donnés. Une adresse piégée qui ressemble à la bonne ne passe pas.</p>
+              <h3>The address confirmed</h3>
+              <p>You tap the first 4 and last 4 characters the recipient gives you. A trap address that looks like the right one doesn't get through. You can also send to a Seeker ID name ending in .skr.</p>
             </li>
             <li>
-              <h3>Les jetons d'arnaque écartés</h3>
-              <p>Les jetons d'arnaque connus et ceux sans prix fiable ne comptent pas dans ton solde. Serein te prévient de ne jamais ouvrir les sites qu'ils citent.</p>
+              <h3>Scam tokens set aside</h3>
+              <p>Known scam tokens and tokens with no reliable price don't count in your balance. A token that borrows a famous name without its real address can't be chosen in a swap.</p>
             </li>
             <li>
-              <h3>Une limite par jour</h3>
-              <p>Tu choisis combien peut partir chaque jour. Au-delà, Serein t'arrête avant même d'ouvrir le wallet.</p>
+              <h3>A daily limit</h3>
+              <p>You choose how much can leave each day. Past it, Serein stops you before your wallet even opens.</p>
             </li>
             <li>
-              <h3>Les autorisations en vue</h3>
-              <p>Serein liste les applis qui peuvent dépenser tes jetons sans te redemander, et te laisse leur retirer ce droit.</p>
+              <h3>Spending permissions in view</h3>
+              <p>Serein lists the apps that can spend your tokens without asking again, and lets you take that right back.</p>
             </li>
           </ol>
           <div class="stack">
             <figure class="phone">
-              <img src="img/verifier.jpg" width="640" height="1328" loading="lazy" alt="Étape Vérifie d'un envoi : 20 dollars, soit 0,3236 SOL, vérifié sur le réseau sans rien envoyer, avec l'avertissement « Premier envoi à cette adresse ».">
-              <figcaption>Ce qui part, vérifié avant la signature. Puis tu confirmes l'adresse.</figcaption>
+              <img src="img/verify.jpg" width="640" height="1333" loading="lazy" alt="Review step of a send: $20.00, that is 0.3236 SOL, to Marc, checked on the network without sending anything, then three address endings to confirm.">
+              <figcaption>What leaves, checked before you sign. Then you confirm the address.</figcaption>
             </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="screens" aria-labelledby="ecrans">
+    <section class="screens" aria-labelledby="before">
       <div class="wrap">
         <div class="section-head">
-          <p class="tag">Dans l'app</p>
-          <h2 id="ecrans">Clair du premier au dernier écran</h2>
+          <p class="tag">Before you buy, before you tap</p>
+          <h2 id="before">The long tail, read for you</h2>
+          <p class="intro">Type a token's name, paste its address or scan its QR code. Serein reads its market with the <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>, onchain data included: CoinGecko's score, the reserve you could sell into, 24-hour volume and traders, holders and the date of its first trade. For a well-known token, it confirms it is the real one, not a copy.</p>
         </div>
         <ul>
           <li>
             <figure>
-              <img class="phone" src="img/actifs.jpg" width="640" height="1328" loading="lazy" alt="Écran Actifs : Solana, USD Coin et Seeker avec leur valeur, et un jeton suspect mis à part.">
-              <figcaption><strong>Actifs</strong><span>Les jetons suspects à part.</span></figcaption>
+              <img class="phone" src="img/check-token.jpg" width="640" height="1333" loading="lazy" alt="Check a token screen: SKR, Seeker, well-known token, this is not a copy.">
+              <figcaption><strong>Check a token</strong><span>By name, address or QR code.</span></figcaption>
             </figure>
           </li>
           <li>
             <figure>
-              <img class="phone" src="img/activite.jpg" width="640" height="1328" loading="lazy" alt="Écran Activité : « Envoyé 0,5 SOL à Marc », « Reçu 120 USDC de Léa », « Échange SOL vers USDC ».">
-              <figcaption><strong>Activité</strong><span>Chaque opération en une phrase.</span></figcaption>
+              <img class="phone" src="img/check-link.jpg" width="640" height="1333" loading="lazy" alt="Check a link screen: jupe.ag, don't open this link, this site imitates a well-known service's name.">
+              <figcaption><strong>Check a link</strong><span>Fake sites and fake gifts, spotted before you tap.</span></figcaption>
             </figure>
           </li>
           <li>
             <figure>
-              <img class="phone" src="img/alertes.jpg" width="640" height="1328" loading="lazy" alt="Écran Alertes : prix actuel du SOL et seuils proposés pour être prévenu.">
-              <figcaption><strong>Alertes</strong><span>Prévenu quand le prix bouge.</span></figcaption>
+              <img class="phone" src="img/assets.jpg" width="640" height="1333" loading="lazy" alt="Assets screen: $884.16 split between SOL 59%, USDC 28% and SKR 13%, and one suspicious token set aside.">
+              <figcaption><strong>Assets</strong><span>Your split at a glance, suspicious tokens folded away.</span></figcaption>
             </figure>
           </li>
           <li>
             <figure>
-              <img class="phone" src="img/securite.jpg" width="640" height="1328" loading="lazy" alt="Écran Sécurité : « Tout est en ordre », sauvegarde vérifiée, verrouillage de l'appli, limite d'envoi, aucune appli autorisée à dépenser.">
-              <figcaption><strong>Sécurité</strong><span>Ton état en un coup d'œil.</span></figcaption>
+              <img class="phone" src="img/activity.jpg" width="640" height="1333" loading="lazy" alt="Activity screen: this month's totals, filters, “Sent to Marc”, “Received from Léa”, “Swap SOL → USDC”.">
+              <figcaption><strong>Activity</strong><span>Every operation in one sentence, with the month's totals.</span></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img class="phone" src="img/alerts.jpg" width="640" height="1333" loading="lazy" alt="Alerts screen: sudden-withdrawal watch, SOL price with ready-made +10% and −10% targets, and a reached alert with a Swap button.">
+              <figcaption><strong>Alerts</strong><span>Price targets in one tap, and a watch on small tokens' reserves.</span></figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img class="phone" src="img/security.jpg" width="640" height="1333" loading="lazy" alt="Security screen: 4 of 4 protected, street and travel mode, pause sends, link check, paper backup and app lock.">
+              <figcaption><strong>Security</strong><span>Street mode and pause sends, one tap away.</span></figcaption>
             </figure>
           </li>
         </ul>
@@ -121,25 +152,26 @@
     <section class="facts">
       <div class="wrap">
         <div>
-          <p class="tag">Jamais</p>
-          <h2>Ce que Serein ne fait jamais</h2>
+          <p class="tag">Never</p>
+          <h2>What Serein never does</h2>
           <ul>
-            <li>Voir ta phrase secrète ou tes clés : elles restent dans le Seed Vault du Seeker.</li>
-            <li>Signer à ta place : chaque envoi attend ta validation dans ton wallet.</li>
-            <li>Te demander un compte, une adresse email ou un numéro de téléphone.</li>
-            <li>Afficher de la publicité, mesurer ce que tu fais ou envoyer des rapports de plantage.</li>
-            <li>Garder tes données sur un serveur.</li>
+            <li>See your secret phrase or your keys: they stay in the Seeker's Seed Vault.</li>
+            <li>Sign for you: every send and swap waits for your approval in your wallet.</li>
+            <li>Ask for an account, an email address or a phone number.</li>
+            <li>Show ads, track what you do or send crash reports.</li>
+            <li>Keep your data on a server.</li>
           </ul>
         </div>
         <div>
-          <p class="tag">Au quotidien</p>
-          <h2>Le reste, sans effort</h2>
+          <p class="tag">Every day</p>
+          <h2>The rest, without effort</h2>
           <dl>
-            <div><dt>Recevoir</dt><dd>Un QR code et ton adresse groupée par 4 caractères, facile à vérifier.</dd></div>
-            <div><dt>Échanger</dt><dd>Entre SOL, USDC et d'autres jetons connus, vérifié sur le réseau avant de signer.</dd></div>
-            <div><dt>Activité</dt><dd>« Envoyé 0,5 SOL à Marc » plutôt qu'une suite de chiffres.</dd></div>
-            <div><dt>Alertes</dt><dd>Un prix qui dépasse ou descend sous ton seuil.</dd></div>
-            <div><dt>Widget</dt><dd>Ton solde sur l'écran d'accueil, que tu peux masquer.</dd></div>
+            <div><dt>Quick send</dt><dd>Your saved contacts on the home screen, one tap to start a send.</dd></div>
+            <div><dt>Swap</dt><dd>Any Solana token, checked on the network before you sign, with CoinGecko's market check for tokens Serein doesn't know.</dd></div>
+            <div><dt>Street mode</dt><dd>Out and about: a $50 daily limit, amounts hidden in the app and the widget, fingerprint asked each time you come back.</dd></div>
+            <div><dt>Pause sends</dt><dd>Blocks every send and swap, like freezing a card.</dd></div>
+            <div><dt>Receive</dt><dd>A QR code and your address grouped by 4 characters, easy to check.</dd></div>
+            <div><dt>Widget</dt><dd>Your balance on the home screen, which you can hide.</dd></div>
           </dl>
         </div>
       </div>
@@ -150,16 +182,17 @@
     <div class="wrap">
       <div>
         <a class="brand" href="./">Serein<span>.</span></a>
-        <p>Une question, un souci, une idée ? Écris à <a href="mailto:solanachetis@gmail.com">solanachetis@gmail.com</a>.</p>
-        <p>Serein est une app indépendante, sans lien avec Solana Mobile ni la Fondation Solana. Les écrans montrés utilisent un wallet de démonstration.</p>
+        <p>A question, a problem, an idea? Write to <a href="mailto:solanachetis@gmail.com">solanachetis@gmail.com</a>.</p>
+        <p>Serein is an independent app, not affiliated with Solana Mobile or the Solana Foundation. The screens shown use the demo wallet.</p>
       </div>
       <ul>
-        <li><a href="confidentialite.html">Politique de confidentialité</a></li>
-        <li><a href="conditions.html">Conditions d'utilisation</a></li>
+        <li><a href="https://www.coingecko.com/en/api" rel="noopener">Powered by CoinGecko API</a></li>
+        <li><a href="https://github.com/solanachetis/serein-wallet" rel="noopener">Source code (MIT)</a></li>
+        <li><a href="confidentialite.html">Privacy policy</a></li>
+        <li><a href="conditions.html">Terms of use</a></li>
         <li><a href="mailto:solanachetis@gmail.com">Support</a></li>
-        <li><a href="fonts/barlow-condensed-OFL.txt">Licence Barlow Condensed</a></li>
-        <li><a href="fonts/montserrat-OFL.txt">Licence Montserrat</a></li>
-        <li><a href="https://www.coingecko.com/en/api" rel="noopener">Données de marché par CoinGecko</a></li>
+        <li><a href="fonts/barlow-condensed-OFL.txt">Barlow Condensed license</a></li>
+        <li><a href="fonts/montserrat-OFL.txt">Montserrat license</a></li>
       </ul>
     </div>
   </footer>

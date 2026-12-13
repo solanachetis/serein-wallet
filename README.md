@@ -20,12 +20,15 @@ All four screenshots come from demo mode. The market figures for SKR and its two
 
 - **Send in 3 steps (who, how much, check).** Paste an address, scan a QR code or type a Seeker ID name like `lea.skr`.
 - **Receive** with a QR code and the full address.
-- **Swap** through Jupiter. A quick row of well-known tokens, plus a search over every Solana token CoinGecko tracks onchain.
+- **Swap** through Jupiter. Your own tokens come first, plus a search over every Solana token CoinGecko tracks onchain. After the swap, a receipt shows what left and what arrived.
 - **Assets.** One page per token with a price chart and a **Market check** card.
 - **Activity.** Past transactions in plain words ("Received 0.5 SOL from 7xK…9fQ", "Swap SOL → USDC").
 - **Price alerts** on any token you hold, listed coin or long-tail token, plus an optional daily summary.
 - **Liquidity watch** on the lesser-known tokens you hold. When the money in a token's pools falls by half within 24 h, often a sign its creators are taking it out, Serein sends one calm warning, at most once a day per token. Checked about once an hour from CoinGecko Onchain; SOL and well-known tokens are left out ([`core/PoolWatch.kt`](app/src/main/java/app/serein/wallet/core/PoolWatch.kt)).
+- **Check before you act.** From Home, check any token's market before buying it. From Security, check a link or QR code someone sent you against known fake sites.
 - **Security tab.** App lock (fingerprint or PIN), a daily send limit, and token approvals you can revoke.
+  - **Street / Travel mode:** a $50 daily limit, amounts hidden in the app and the widget, and the lock at every return.
+  - **Pause sends:** blocks every send and swap until you lift it, like freezing a bank card.
 - **Home screen widget** with the balance and its 24 h change.
 - **In English**, whatever the phone's language.
 
@@ -161,5 +164,5 @@ The keys the relay needs are listed in [`relay/.env.example`](relay/.env.example
 ## License
 
 - **Code:** [MIT](LICENSE).
-- **Fonts:** Barlow Condensed and Montserrat, under the SIL Open Font License 1.1. Their licenses ship in the app under Security › Font licenses.
+- **Fonts:** Barlow Condensed and Montserrat, under the SIL Open Font License 1.1. Their licenses ship in the app under Security › Privacy, widget and licenses › Open-source licenses.
 - **Market data:** [CoinGecko](https://www.coingecko.com/en/api).

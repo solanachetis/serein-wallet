@@ -714,4 +714,17 @@
     <string name="sec_fold_privacy">Vie privée, widget et licences</string>
     <string name="ck_known_why">Serein connaît sa seule vraie adresse : ce n\'est pas une copie. Son prix peut quand même baisser.</string>
     <string name="lk_skr">%1$s est un nom Seeker ID, pas un site. Pour envoyer à cette personne, tape-le dans Envoyer : Serein te montrera l\'adresse qu\'il désigne.</string>
+    <string name="swd_confirmed">Confirmé</string>
+    <string name="swd_pending">En attente</string>
+    <string name="swd_when">Aujourd\'hui · %1$s · Définitif sur Solana</string>
+    <string name="swd_gave">Tu as donné</string>
+    <string name="swd_received">Tu as reçu</string>
+    <string name="swd_in_wallet">dans ton wallet</string>
+    <string name="swd_rate">Taux obtenu</string>
+    <string name="swd_check">Contrôle Serein</string>
+    <string name="swd_checked">Vérifié avant signature</string>
+    <string name="swd_receipt">Reçu · %1$s</string>
+    <string name="swd_copy">Copier</string>
+    <string name="swd_estimated">valeur estimée</string>
+    <string name="swd_view">Voir mon solde %1$s</string>
 </resources>
