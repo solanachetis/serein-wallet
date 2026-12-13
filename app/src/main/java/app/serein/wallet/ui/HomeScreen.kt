@@ -379,7 +379,8 @@ fun FitText(text: String, style: TextStyle, min: TextUnit, modifier: Modifier = 
     BasicText(
         text,
         modifier = modifier,
-        style = style.copy(color = LocalContentColor.current),
+        // A colour given in the style wins (green "Received"); otherwise the surrounding content colour.
+        style = if (style.color != Color.Unspecified) style else style.copy(color = LocalContentColor.current),
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = min, maxFontSize = style.fontSize, stepSize = 2.sp),
     )

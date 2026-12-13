@@ -69,7 +69,7 @@ class FormatTest : InFrench() {
     }
 
     @Test fun addressShortForm() {
-        assertEquals("7xKX…gAsU", Fmt.short(A))
+        assertEquals("7xKX\u2060…\u2060gAsU", Fmt.short(A))
     }
 
     @Test fun backInATextField() {

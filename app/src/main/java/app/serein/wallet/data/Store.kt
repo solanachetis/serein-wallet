@@ -157,13 +157,21 @@ class Store(context: Context) {
         get() = read("snapshot", Snapshot.serializer())
         set(v) = write("snapshot", Snapshot.serializer(), v)
 
+    /**
+     * The newest page of the history, already written out ("+0.5 SOL"). Lines saved by an older version may
+     * carry French decimals ("0,5 SOL"): without the English mark they are dropped and read again.
+     */
     var activity: List<ActivityLine>
-        get() = read("activity", ListSerializer(ActivityLine.serializer())).orEmpty()
-        set(v) = write("activity", ListSerializer(ActivityLine.serializer()), v)
+        get() = if (prefs.getString("activityFormat", null) != ACTIVITY_FORMAT) emptyList()
+        else read("activity", ListSerializer(ActivityLine.serializer())).orEmpty()
+        set(v) {
+            write("activity", ListSerializer(ActivityLine.serializer()), v)
+            prefs.edit().putString("activityFormat", ACTIVITY_FORMAT).apply()
+        }
 
     /** Forgets the wallet: used by "Unlink this wallet from Serein". Settings like the lock stay. */
     fun forgetWallet() {
-        prefs.edit().remove("owner").remove("authToken").remove("walletName").remove("snapshot").remove("activity")
+        prefs.edit().remove("owner").remove("authToken").remove("walletName").remove("snapshot").remove("activity").remove("activityFormat")
             .remove("pastRecipients").putBoolean("onboarded", false).apply()
     }
 
@@ -175,3 +183,6 @@ class Store(context: Context) {
         return out
     }
 }
+
+/** Marks activity lines written in English, the app's only language. */
+private const val ACTIVITY_FORMAT = "en"

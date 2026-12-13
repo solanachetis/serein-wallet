@@ -12,6 +12,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.unit.sp
 import app.serein.wallet.core.ActivityTitle
 import androidx.compose.foundation.layout.Column
@@ -143,81 +148,90 @@ fun ActivityScreen(model: WalletModel) {
     var filter by remember { mutableStateOf(ActFilter.ALL) }
     var showDust by remember { mutableStateOf(false) }
     val known = remember(model.contacts, model.demo) { model.knownNames() }
-    ScreenColumn {
-        Header(stringResource(R.string.tab_activity))
-        rangeLabel(ctx, model.activity)?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        model.activityError?.let { ErrorBox(it, onRetry = { model.refreshActivity() }) }
-        if (model.activity.isEmpty()) {
-            if (model.activityLoading) Busy(stringResource(R.string.act_reading))
-            else if (model.activityError == null) Text(stringResource(R.string.act_empty), style = MaterialTheme.typography.bodyLarge)
-        }
-        if (model.activityLoading && model.activity.isNotEmpty()) Busy(stringResource(R.string.act_updating))
-        val (dust, clean) = model.activity.partition { model.isDust(it, known) }
-        if (model.activity.isNotEmpty()) {
-            MonthCard(model, clean)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActFilter.entries.forEach { f -> Choice(stringResource(f.label), selected = filter == f, onClick = { filter = f }) }
-            }
-        }
-        val shown = clean.filter { filter.keeps(it) }
-        if (model.activity.isNotEmpty() && shown.isEmpty()) {
-            Text(stringResource(R.string.act_f_none), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        shown.groupBy { dayLabel(ctx, it.blockTime) }.forEach { (day, lines) ->
-            SectionTitle(day, modifier = Modifier.padding(top = 6.dp))
-            Panel {
-                lines.forEachIndexed { i, l ->
-                    if (i > 0) PanelDivider(inset = 70.dp)
-                    ActivityRow(model, l)
+    // Pulling the list down reads the history again.
+    PullToRefreshBox(isRefreshing = model.activityLoading && model.activity.isNotEmpty(), onRefresh = { model.refreshActivity() }) {
+        ScreenColumn {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Header(stringResource(R.string.tab_activity)) }
+                // Also at the top: no need to scroll under the whole list to read it again.
+                IconButton(onClick = { model.refreshActivity() }, enabled = !model.activityLoading, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh), modifier = Modifier.size(26.dp))
                 }
             }
-        }
-        // Tiny transfers from unknown addresses: kept out of the list, folded in one warning line.
-        if (dust.isNotEmpty() && (filter == ActFilter.ALL || filter == ActFilter.IN)) {
-            val x = LocalExtra.current
-            Row(
-                Modifier.fillMaxWidth().clip(Shape).border(1.dp, x.warn.copy(alpha = 0.5f), Shape).background(x.warn.copy(alpha = 0.08f))
-                    .clickable(onClickLabel = stringResource(if (showDust) R.string.assets_hide else R.string.assets_show)) { showDust = !showDust }
-                    .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = x.warn, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (dust.size == 1) stringResource(R.string.act_dust_one) else stringResource(R.string.act_dust_many, dust.size),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(stringResource(R.string.act_dust_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(stringResource(if (showDust) R.string.assets_hide else R.string.assets_show).uppercase(uiLocale()), style = MaterialTheme.typography.labelLarge, color = x.accentText)
+            rangeLabel(ctx, model.activity)?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (showDust) Panel {
-                dust.forEachIndexed { i, l ->
-                    if (i > 0) PanelDivider(inset = 70.dp)
-                    ActivityRow(model, l, dust = true)
+            model.activityError?.let { ErrorBox(it, onRetry = { model.refreshActivity() }) }
+            if (model.activity.isEmpty()) {
+                if (model.activityLoading) Busy(stringResource(R.string.act_reading))
+                else if (model.activityError == null) Text(stringResource(R.string.act_empty), style = MaterialTheme.typography.bodyLarge)
+            }
+            if (model.activityLoading && model.activity.isNotEmpty()) Busy(stringResource(R.string.act_updating))
+            val (dust, clean) = model.activity.partition { model.isDust(it, known) }
+            if (model.activity.isNotEmpty()) {
+                MonthCard(model, clean)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActFilter.entries.forEach { f -> Choice(stringResource(f.label), selected = filter == f, onClick = { filter = f }) }
                 }
             }
-        }
-        // Older history, 15 transactions at a time, back to the wallet's very first one. The demo has no more.
-        if (model.activity.isNotEmpty() && !model.demo) {
-            val olderError = model.olderError
-            when {
-                model.olderLoading -> Busy(stringResource(R.string.act_older_loading))
-                olderError != null -> ErrorBox(olderError, onRetry = { model.loadOlderActivity() })
-                model.activityMore -> SecondaryButton(stringResource(R.string.act_older), onClick = { model.loadOlderActivity() })
-                else -> InfoLine(stringResource(R.string.act_history_start))
+            val shown = clean.filter { filter.keeps(it) }
+            if (model.activity.isNotEmpty() && shown.isEmpty()) {
+                Text(stringResource(R.string.act_f_none), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        if (model.activity.isNotEmpty()) {
-            Text(
-                stringResource(R.string.act_usd_estimate),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            CoinGeckoCredit()
-            SecondaryButton(stringResource(R.string.refresh), onClick = { model.refreshActivity() })
+            shown.groupBy { dayLabel(ctx, it.blockTime) }.forEach { (day, lines) ->
+                SectionTitle(day, modifier = Modifier.padding(top = 6.dp))
+                Panel {
+                    lines.forEachIndexed { i, l ->
+                        if (i > 0) PanelDivider(inset = 70.dp)
+                        ActivityRow(model, l)
+                    }
+                }
+            }
+            // Tiny transfers from unknown addresses: kept out of the list, folded in one warning line.
+            if (dust.isNotEmpty() && (filter == ActFilter.ALL || filter == ActFilter.IN)) {
+                val x = LocalExtra.current
+                Row(
+                    Modifier.fillMaxWidth().clip(Shape).border(1.dp, x.warn.copy(alpha = 0.5f), Shape).background(x.warn.copy(alpha = 0.08f))
+                        .clickable(onClickLabel = stringResource(if (showDust) R.string.assets_hide else R.string.assets_show)) { showDust = !showDust }
+                        .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = x.warn, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (dust.size == 1) stringResource(R.string.act_dust_one) else stringResource(R.string.act_dust_many, dust.size),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(stringResource(R.string.act_dust_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    // Plain, not yellow: nothing here invites to open the traps.
+                    Text(stringResource(if (showDust) R.string.assets_hide else R.string.assets_show).uppercase(uiLocale()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                }
+                if (showDust) Panel {
+                    dust.forEachIndexed { i, l ->
+                        if (i > 0) PanelDivider(inset = 70.dp)
+                        ActivityRow(model, l, dust = true)
+                    }
+                }
+            }
+            // Older history, 15 transactions at a time, back to the wallet's very first one. The demo has no more.
+            if (model.activity.isNotEmpty() && !model.demo) {
+                val olderError = model.olderError
+                when {
+                    model.olderLoading -> Busy(stringResource(R.string.act_older_loading))
+                    olderError != null -> ErrorBox(olderError, onRetry = { model.loadOlderActivity() })
+                    model.activityMore -> SecondaryButton(stringResource(R.string.act_older), onClick = { model.loadOlderActivity() })
+                    else -> InfoLine(stringResource(R.string.act_history_start))
+                }
+            }
+            if (model.activity.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.act_usd_estimate),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                CoinGeckoCredit()
+            }
         }
     }
 }
@@ -248,7 +262,7 @@ private fun MonthCard(model: WalletModel, lines: List<ActivityLine>) {
             val m = model.masked
             MonthFigure(if (m) MASK_USD else "+" + Fmt.usd(received), stringResource(R.string.act_month_in), x.positive, Modifier.weight(1f))
             MonthFigure(if (m) MASK_USD else "−" + Fmt.usd(sent), stringResource(R.string.act_month_out), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-            MonthFigure(fees?.let { Fmt.usd(it) } ?: "—", stringResource(R.string.act_month_fees), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
+            MonthFigure(if (m) MASK_USD else fees?.let { Fmt.usd(it) } ?: "—", stringResource(R.string.act_month_fees), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
         }
         if (partial) {
             Spacer(Modifier.height(6.dp))
@@ -307,31 +321,74 @@ private fun ActivityRow(model: WalletModel, l: ActivityLine, dust: Boolean = fal
     }
 }
 
+/** What kind of operation, in one word, over the amount. */
+private fun ActivityLine.kindLabel(): Int = when (kind) {
+    ActivityKind.SENT -> R.string.act_short_sent
+    ActivityKind.RECEIVED -> R.string.act_short_received
+    ActivityKind.SWAP -> R.string.act_kind_swap
+    ActivityKind.BUY -> R.string.act_kind_buy
+    ActivityKind.SELL -> R.string.act_kind_sell
+    ActivityKind.STAKE -> R.string.act_kind_stake
+    ActivityKind.OTHER -> R.string.act_kind_other
+}
+
+/** One operation, laid out like the receipt after a send or a swap: status, amount, other side, details. */
 @Composable
 fun TxScreen(model: WalletModel, signature: String) {
     val l = model.activity.firstOrNull { it.signature == signature }
     val ctx = LocalContext.current
+    val x = LocalExtra.current
     var name by remember { mutableStateOf("") }
     val contactAdded = stringResource(R.string.act_contact_added)
     val idLabel = stringResource(R.string.act_id_label)
     ScreenColumn {
-        Header(stringResource(R.string.act_detail), onBack = { model.back() })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Header(stringResource(R.string.act_detail), onBack = { model.back() }) }
+            if (l != null) {
+                val tone = if (l.failed) x.negative else x.positive
+                Text(
+                    stringResource(if (l.failed) R.string.act_failed_short else R.string.act_status_ok).uppercase(uiLocale()),
+                    style = MaterialTheme.typography.labelMedium, color = tone,
+                    modifier = Modifier.clip(Shape).border(1.dp, tone, Shape).background(tone.copy(alpha = 0.10f)).padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
+        }
         if (l == null) {
             Text(stringResource(R.string.act_gone), style = MaterialTheme.typography.bodyLarge)
             return@ScreenColumn
         }
-        // The full title says the amount: the short one when amounts are hidden.
-        Text((if (model.masked) l.shortTitle() else l.title).text(), style = MaterialTheme.typography.headlineSmall)
         val usd = model.approxUsd(l)
-        Card {
-            Fact(stringResource(R.string.act_status), stringResource(if (l.failed) R.string.act_status_failed else R.string.act_status_ok))
-            l.blockTime?.let { Fact(stringResource(R.string.act_date), stringResource(R.string.act_date_at, dayLabel(ctx, it), time(it))) }
-            if (l.amount.isNotEmpty()) Fact(
-                stringResource(R.string.act_amount),
-                if (model.masked) MASK else l.amount + (usd?.let { "\n" + stringResource(R.string.act_amount_today, Fmt.usd(it)) } ?: ""),
-            )
-            Fact(stringResource(R.string.act_fee), Fmt.token(l.feeLamports / 1e9, "SOL"))
+        val m = model.masked
+        val tone = if (l.failed) x.negative else x.positive
+
+        // What happened, centred: the kind, the amount, its value today, when.
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(60.dp).clip(Shape).background(tone.copy(alpha = 0.14f)).border(1.5.dp, tone, Shape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(l.icon(), contentDescription = null, tint = tone, modifier = Modifier.size(32.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(l.kindLabel()).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(4.dp))
+            if (l.amount.isNotEmpty()) {
+                // A swap changes one asset for another: no green, like in the list.
+                val green = l.positive && l.kind != ActivityKind.SWAP && !l.failed
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides if (green) x.positive else MaterialTheme.colorScheme.onSurface) {
+                    FitText(if (m) MASK else l.amount, MaterialTheme.typography.displaySmall, min = 22.sp)
+                }
+                if (usd != null && !m) Text(stringResource(R.string.act_amount_today, Fmt.usd(usd)), style = MaterialTheme.typography.titleSmall)
+            } else {
+                Text(l.title.text(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            }
+            l.blockTime?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(stringResource(R.string.act_date_at, dayLabel(ctx, it), time(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
+
+        // The other side: the whole address, grouped by 4, upright.
         l.counterparty?.let { who ->
             val known = model.knownNames()[who]
             Card {
@@ -340,9 +397,15 @@ fun TxScreen(model: WalletModel, signature: String) {
                         stringResource(if (l.kind == ActivityKind.RECEIVED) R.string.act_sent_by else R.string.act_recipient).uppercase(uiLocale()),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    known?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                    Text(Fmt.grouped(who), style = mono(MaterialTheme.typography.bodyLarge), color = if (known != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(8.dp))
+                    known?.let {
+                        Text(it, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    Text(
+                        Fmt.grouped(who), style = mono(MaterialTheme.typography.bodyLarge),
+                        modifier = Modifier.fillMaxWidth().clip(Shape).background(x.cardHigh).padding(horizontal = 12.dp, vertical = 10.dp),
+                    )
                 }
                 if (model.contacts.none { it.address == who } && l.kind != ActivityKind.RECEIVED) {
                     Spacer(Modifier.height(12.dp))
@@ -358,19 +421,42 @@ fun TxScreen(model: WalletModel, signature: String) {
                 }
             }
         }
-        Card {
-            Column(Modifier.semantics(mergeDescendants = true) {}) {
-                Text(stringResource(R.string.act_id).uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
-                Text(signature, style = mono(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        // The details, quiet: status, date, fee, receipt.
+        Column(Modifier.fillMaxWidth().clip(Shape).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp, vertical = 6.dp)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.act_status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(tone))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(if (l.failed) R.string.act_failed_short else R.string.act_status_ok), style = MaterialTheme.typography.titleSmall, color = tone)
             }
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(stringResource(R.string.act_copy_id), icon = Icons.Filled.ContentCopy, onClick = { copy(ctx, idLabel, signature) })
-            Spacer(Modifier.height(8.dp))
-            // Demo operations are made up: Solscan would only answer "not found".
+            if (l.failed) Text(stringResource(R.string.act_status_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+            l.blockTime?.let { Fact(stringResource(R.string.act_date), stringResource(R.string.act_date_at, dayLabel(ctx, it), time(it))) }
+            val sol = l.feeLamports / 1e9
+            val solPrice = model.snapshot?.holding(app.serein.wallet.core.Programs.WSOL_MINT)?.priceUsd
+            val feeUsd = solPrice?.let { sol * it }
+            Fact(
+                stringResource(R.string.act_fee),
+                when {
+                    feeUsd == null -> Fmt.token(sol, "SOL")
+                    feeUsd < 0.01 -> "< ${Fmt.usd(0.01)} (${Fmt.token(sol, "SOL")})"
+                    else -> "${Fmt.usd(feeUsd)} (${Fmt.token(sol, "SOL")})"
+                },
+            )
+            HorizontalDivider(color = x.line)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.swd_receipt, Fmt.short(signature)), style = mono(MaterialTheme.typography.bodySmall),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                )
+                SmallAction(stringResource(R.string.swd_copy), Icons.Filled.ContentCopy, MaterialTheme.colorScheme.onSurface) { copy(ctx, idLabel, signature) }
+                // Demo operations are made up: Solscan would only answer "not found".
+                if (!model.demo) SmallAction("Solscan", Icons.Filled.OpenInNew, x.accentText) { ctx.openUrl("https://solscan.io/tx/$signature") }
+            }
             if (model.demo) InfoLine(stringResource(R.string.demo_no_solscan))
-            else SecondaryButton(stringResource(R.string.act_solscan), icon = Icons.Filled.OpenInNew, onClick = { ctx.openUrl("https://solscan.io/tx/$signature") })
         }
+        Text(stringResource(R.string.act_usd_estimate), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        CoinGeckoCredit()
     }
 }
 

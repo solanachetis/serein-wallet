@@ -769,4 +769,9 @@
     <string name="home_paused_open">Open</string>
     <string name="assets_tiny_one" formatted="false">1 other &lt;1%</string>
     <string name="assets_tiny_many">%1$d others &lt;1%%</string>
+    <string name="act_kind_swap">Swap</string>
+    <string name="act_kind_buy">Bought</string>
+    <string name="act_kind_sell">Sold</string>
+    <string name="act_kind_stake">Staking</string>
+    <string name="act_kind_other">Operation</string>
 </resources>

@@ -66,7 +66,7 @@ object AddressCheck {
         var keepStart = random.nextBoolean()
         while (set.size < 3) {
             val fake = String(CharArray(4) { B58[random.nextInt(B58.length)] })
-            set += if (keepStart) "${address.take(4)}…$fake" else "$fake…${address.takeLast(4)}"
+            set += if (keepStart) "${address.take(4)}${Fmt.SHORT_JOIN}$fake" else "$fake${Fmt.SHORT_JOIN}${address.takeLast(4)}"
             keepStart = !keepStart
         }
         return set.toList().shuffled(random)

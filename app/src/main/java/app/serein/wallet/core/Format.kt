@@ -114,7 +114,10 @@ object Fmt {
     fun isFlat(pct: Double): Boolean = abs(pct) < 0.05
 
     /** "7xK9…9fQa": first 4 and last 4 characters, the part people compare. */
-    fun short(address: String): String = if (address.length <= 10) address else "${address.take(4)}…${address.takeLast(4)}"
+    fun short(address: String): String = if (address.length <= 10) address else "${address.take(4)}$SHORT_JOIN${address.takeLast(4)}"
+
+    /** "…" held to both halves by invisible word joiners: "8gnz…6CpW" never breaks across two lines. */
+    const val SHORT_JOIN = "\u2060…\u2060"
 
     /** True for a long run of address characters with no space: a token "name" that is really an address. */
     fun looksLikeAddress(text: String): Boolean = text.length >= 32 && text.all { it in BASE58 }
