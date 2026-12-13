@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,8 +50,10 @@ fun BackupScreen(model: WalletModel) {
     val x = LocalExtra.current
     var step by remember { mutableStateOf(0) }
     var words by remember { mutableStateOf(24) }
-    val positions = remember(words) { generateSequence { SecureRandom().nextInt(words) + 1 }.distinct().take(3).sorted().toList() }
-    val ok = remember(words) { mutableStateListOf(false, false, false) }
+    // A new round of the check draws 3 new positions, with every box unticked.
+    var round by remember { mutableIntStateOf(0) }
+    val positions = remember(words, round) { generateSequence { SecureRandom().nextInt(words) + 1 }.distinct().take(3).sorted().toList() }
+    val ok = remember(words, round) { mutableStateListOf(false, false, false) }
     var mismatch by remember { mutableStateOf(false) }
 
     fun openSeedVault() {
@@ -68,7 +71,7 @@ fun BackupScreen(model: WalletModel) {
                     confirmed = true, title = stringResource(R.string.bk_ok),
                     line = stringResource(R.string.bk_ok_line),
                 )
-                SecondaryButton(stringResource(R.string.bk_again), onClick = { step = 1 })
+                SecondaryButton(stringResource(R.string.bk_again), onClick = { round++; mismatch = false; step = 1 })
             }
             step == 0 -> {
                 Text(stringResource(R.string.bk_why), style = MaterialTheme.typography.titleMedium)

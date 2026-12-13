@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -88,6 +89,8 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
     var removing by remember { mutableStateOf<Contact?>(null) }
     var showLinked by remember { mutableStateOf(false) }
     var showPrivacy by remember { mutableStateOf(false) }
+    // The demo wallet never signs: removing a permission says so instead.
+    var demoTried by remember { mutableStateOf(false) }
     val x = LocalExtra.current
 
     // Lifting a protection needs the person themselves, like raising the limit. A phone with no screen lock can't ask.
@@ -108,6 +111,7 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
         }
         Text(stringResource(R.string.sec_keys), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         error?.let { ErrorBox(it) }
+        if (demoTried) InfoLine(stringResource(R.string.demo_no_sign))
         done?.let {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = x.positive, modifier = Modifier.size(22.dp))
@@ -129,7 +133,7 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
         }
         // 2. Pause sends, like freezing a bank card.
         ProtectCard(
-            Icons.Filled.Pause, stringResource(R.string.sec_pause), stringResource(R.string.sec_pause_why), model.sendsPaused,
+            Icons.Filled.Pause, stringResource(R.string.sec_pause), stringResource(R.string.sec_pause_why), model.sendsPaused, danger = true,
             onChange = { on -> if (on) model.switchSendsPaused(true) else asked(R.string.sec_pause_off_title) { model.switchSendsPaused(false) } },
         )
         // 3. Check a link or a QR code before opening it.
@@ -154,15 +158,20 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
         // 4. The rules in force.
         Panel {
             // Backup
-            CheckRow(checks[0]) { RowAction(stringResource(if (model.backupDone) R.string.sec_review else R.string.sec_verify), todo = !checks[0].ok) { model.open(Route.Backup) } }
+            val backupLabel = stringResource(if (model.backupDone) R.string.sec_review else R.string.sec_verify)
+            // The whole line opens it, not only the word on the right.
+            CheckRow(checks[0], Modifier.clickable(onClickLabel = backupLabel) { model.open(Route.Backup) }) {
+                RowAction(backupLabel, todo = !checks[0].ok) { model.open(Route.Backup) }
+            }
             PanelDivider(inset = 58.dp)
-            // App lock
-            CheckRow(checks[1]) {
-                Switch(checked = model.lockEnabled && canLock, enabled = canLock, modifier = Modifier.padding(end = 8.dp), onCheckedChange = { on ->
-                    if (on) model.setLock(true)
-                    // Turning protection off needs the person themselves.
-                    else AppLock.authenticate(activity, activity.getString(R.string.sec_lock_off_title)) { ok -> if (ok) model.setLock(false) }
-                })
+            // App lock: the whole line is the switch.
+            val lockOn = model.lockEnabled && canLock
+            CheckRow(checks[1], Modifier.toggleable(value = lockOn, enabled = canLock, role = Role.Switch, onValueChange = { on ->
+                if (on) model.setLock(true)
+                // Turning protection off needs the person themselves.
+                else AppLock.authenticate(activity, activity.getString(R.string.sec_lock_off_title)) { ok -> if (ok) model.setLock(false) }
+            })) {
+                Switch(checked = lockOn, enabled = canLock, modifier = Modifier.padding(end = 8.dp), onCheckedChange = null)
             }
             PanelDivider(inset = 58.dp)
             // Today's limit: what left today against what may leave.
@@ -257,6 +266,7 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
             confirm = stringResource(R.string.sec_remove),
             onConfirm = {
                 revoking = null
+                if (model.demo) { demoTried = true; return@SereinDialog }
                 scope.launch {
                     busy = p.account
                     error = null
@@ -293,7 +303,8 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
         val current = model.dailyLimit
         val raising = v == null || (current != null && v > current)
         // Raising the limit (or removing it) needs the person themselves: a thief with an unlocked phone cannot.
-        if (raising && canLock) AppLock.authenticate(activity, activity.getString(R.string.sec_raise_title)) { ok -> if (ok) model.setLimit(v) }
+        if (v == current) Unit
+        else if (raising && canLock) AppLock.authenticate(activity, activity.getString(R.string.sec_raise_title)) { ok -> if (ok) model.setLimit(v) }
         else model.setLimit(v)
     }
 
@@ -326,9 +337,9 @@ fun SecurityScreen(model: WalletModel, activity: FragmentActivity) {
 
 /** One line of the safety check: green when it is fine, orange when there is something to do. */
 @Composable
-private fun CheckRow(c: WalletModel.Check, action: @Composable () -> Unit) {
+private fun CheckRow(c: WalletModel.Check, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().then(modifier).heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -357,21 +368,24 @@ private fun Privacy(text: String) {
 @Composable
 private fun LimitDialog(current: Double?, onDismiss: () -> Unit, onSave: (Double?) -> Unit) {
     var text by remember { mutableStateOf(current?.let { Fmt.plain(it) } ?: "") }
+    // "None" is one choice among the others, kept only with Save: Cancel never removes the limit.
+    var none by remember { mutableStateOf(current == null) }
     SereinDialog(
         title = stringResource(R.string.limit_title),
         onDismiss = onDismiss,
         confirm = stringResource(R.string.save),
-        confirmEnabled = Fmt.parseAmount(text) != null,
-        onConfirm = { onSave(Fmt.parseAmount(text)) },
-        dismiss = stringResource(R.string.limit_none),
-        onDismissButton = { onSave(null) },
+        confirmEnabled = none || Fmt.parseAmount(text) != null,
+        onConfirm = { onSave(if (none) null else Fmt.parseAmount(text)) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(100, 500, 1000).forEach { v -> Choice(Fmt.usdWhole(v.toDouble()), selected = text == v.toString(), onClick = { text = v.toString() }) }
+                listOf(100, 500, 1000).forEach { v ->
+                    Choice(Fmt.usdWhole(v.toDouble()), selected = !none && text == v.toString(), onClick = { text = v.toString(); none = false })
+                }
+                Choice(stringResource(R.string.limit_none), selected = none, onClick = { none = true; text = "" })
             }
             OutlinedTextField(
-                value = text, onValueChange = { text = it.take(10) }, singleLine = true, suffix = { Text("$") },
+                value = text, onValueChange = { text = it.take(10); none = false }, singleLine = true, prefix = { Text("$") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.limit_per_day)) },
                 shape = Shape, modifier = Modifier.fillMaxWidth(),
             )
@@ -389,20 +403,33 @@ private fun ProtectCard(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     highlight: Boolean = false,
+    /** An emergency stop (pause sends): calm red once on, so it never reads like street mode. */
+    danger: Boolean = false,
     more: (@Composable () -> Unit)? = null,
 ) {
     val x = LocalExtra.current
+    val on = if (danger) x.negative else x.accent
     Column(
         Modifier.fillMaxWidth().clip(Shape).background(x.card)
-            .border(1.dp, if (checked || highlight) x.accent.copy(alpha = if (checked) 0.9f else 0.45f) else x.line, Shape)
+            .background(if (checked && danger) x.negative.copy(alpha = 0.10f) else Color.Transparent)
+            .border(
+                1.dp,
+                when {
+                    checked -> if (danger) x.negative.copy(alpha = 0.65f) else x.accent.copy(alpha = 0.9f)
+                    // Off, the suggested protection keeps an edge that also shows on the light theme.
+                    highlight -> MaterialTheme.colorScheme.outline
+                    else -> x.line
+                },
+                Shape,
+            )
             .padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
     ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(40.dp).clip(Shape).background(if (checked) x.accent else x.cardHigh), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = if (checked) x.onAccent else x.accentText, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(40.dp).clip(Shape).background(if (checked) on else x.cardHigh), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (checked) (if (danger) MaterialTheme.colorScheme.onError else x.onAccent) else x.accentText, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -425,8 +452,12 @@ private fun LimitRow(model: WalletModel, onChange: () -> Unit) {
     val x = LocalExtra.current
     val limit = model.effectiveLimit
     val sent = model.sentTodayUsd()
+    // Hidden amounts (the eye, or street mode) hide what left today too.
+    val m = model.masked
+    val change = stringResource(R.string.sec_change)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().clickable(onClickLabel = change, onClick = onChange)
+            .heightIn(min = 76.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ok = limit != null
@@ -437,24 +468,24 @@ private fun LimitRow(model: WalletModel, onChange: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                if (limit != null) stringResource(R.string.sec_limit_today, Fmt.usd(sent), Fmt.usdWhole(limit)) else stringResource(R.string.chk_send_limit),
+                if (limit != null) stringResource(R.string.sec_limit_today, if (m) MASK_USD else Fmt.usd(sent), Fmt.usdWhole(limit)) else stringResource(R.string.chk_send_limit),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 when {
                     model.streetMode -> stringResource(R.string.sec_limit_street, Fmt.usdWhole(WalletModel.STREET_LIMIT_USD))
-                    limit != null -> stringResource(R.string.sec_limit_left, Fmt.usdWhole(WalletModel.STREET_LIMIT_USD), Fmt.usd((limit - sent).coerceAtLeast(0.0)))
+                    limit != null -> stringResource(R.string.sec_limit_left, if (m) MASK_USD else Fmt.usd((limit - sent).coerceAtLeast(0.0)))
                     else -> stringResource(R.string.chk_send_limit_off)
                 },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (limit != null && limit > 0) {
+            if (limit != null && limit > 0 && !m) {
                 Spacer(Modifier.height(8.dp))
                 SlantBar((sent / limit).toFloat())
             }
         }
         Spacer(Modifier.width(8.dp))
-        RowAction(stringResource(R.string.sec_change), todo = limit == null, onClick = onChange)
+        RowAction(change, todo = limit == null, onClick = onChange)
     }
 }
 

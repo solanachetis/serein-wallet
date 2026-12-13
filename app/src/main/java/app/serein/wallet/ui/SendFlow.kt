@@ -507,7 +507,7 @@ private fun DockedScreen(
 
 /** A small action inside the address field (Paste, Scan): icon and word, 48 dp tall. */
 @Composable
-private fun FieldAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+internal fun FieldAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
     val x = LocalExtra.current
     Row(
         Modifier.heightIn(min = 48.dp).clip(Shape).background(x.cardHigh)

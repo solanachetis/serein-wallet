@@ -182,14 +182,17 @@ fun LinkCheckScreen(model: WalletModel) {
             label = { Text(stringResource(R.string.lk_label)) },
             textStyle = mono(MaterialTheme.typography.bodyLarge),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+            // Paste and Scan sit on the field's own line, as on the send screen.
+            trailingIcon = {
+                Row(Modifier.padding(end = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FieldAction(stringResource(R.string.paste), Icons.Filled.ContentPaste, stringResource(R.string.lk_paste_cd)) {
+                        ctx.getSystemService(ClipboardManager::class.java)?.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.let { text = it.take(500) }
+                    }
+                    FieldAction(stringResource(R.string.scan), Icons.Filled.QrCodeScanner, stringResource(R.string.snd_scan_cd)) { scanning = !scanning }
+                }
+            },
             shape = Shape, modifier = Modifier.fillMaxWidth(), minLines = 2,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SecondaryButton(stringResource(R.string.paste), icon = Icons.Filled.ContentPaste, modifier = Modifier.weight(1f), onClick = {
-                ctx.getSystemService(ClipboardManager::class.java)?.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.let { text = it.take(500) }
-            })
-            SecondaryButton(stringResource(R.string.scan), icon = Icons.Filled.QrCodeScanner, modifier = Modifier.weight(1f), onClick = { scanning = !scanning })
-        }
         if (scanning) QrScanner { scanned -> scanning = false; text = scanned.take(500) }
         val t = text.trim()
         if (t.isNotEmpty()) LinkVerdict(model, t)

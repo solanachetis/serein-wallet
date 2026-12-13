@@ -711,7 +711,7 @@
     <string name="sec_link_why">Spots fake sites and fake gifts before you tap</string>
     <string name="sec_limit_today">Today\'s limit · %1$s / %2$s</string>
     <string name="sec_limit_street">Street mode: %1$s a day at most</string>
-    <string name="sec_limit_left">%1$s/day in street mode · %2$s left today</string>
+    <string name="sec_limit_left">%1$s left today</string>
     <string name="sec_fold_linked">Linked wallet · Contacts · Reported tokens</string>
     <string name="sec_fold_privacy">Privacy, widget and licenses</string>
     <string name="ck_known_why">Serein knows its one real address: this is not a copy. Its price can still go down.</string>
@@ -780,4 +780,5 @@
     <string name="al_notif_off_title">Notifications are off for Serein</string>
     <string name="al_notif_off_sub">Allow them in the phone\'s settings so your price alerts and the sudden-withdrawal watch can reach you.</string>
     <string name="al_notif_open">Open settings</string>
+    <string name="lk_paste_cd">Paste the link</string>
 </resources>

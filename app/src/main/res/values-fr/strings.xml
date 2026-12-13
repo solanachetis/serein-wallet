@@ -706,7 +706,7 @@
     <string name="sec_link_why">Repère les faux sites et faux cadeaux avant de cliquer</string>
     <string name="sec_limit_today">Plafond du jour · %1$s / %2$s</string>
     <string name="sec_limit_street">Mode Rue : %1$s par jour au maximum</string>
-    <string name="sec_limit_left">%1$s/j en Mode Rue · reste %2$s aujourd\'hui</string>
+    <string name="sec_limit_left">Reste %1$s aujourd\'hui</string>
     <string name="sec_fold_linked">Wallet relié · Carnet · Jetons signalés</string>
     <string name="sec_fold_privacy">Vie privée, widget et licences</string>
     <string name="ck_known_why">Serein connaît sa seule vraie adresse : ce n\'est pas une copie. Son prix peut quand même baisser.</string>
@@ -775,4 +775,5 @@
     <string name="al_notif_off_title">Les notifications de Serein sont coupées</string>
     <string name="al_notif_off_sub">Autorise-les dans les Réglages du téléphone pour que tes alertes de prix et la veille anti-retrait brutal puissent t\'arriver.</string>
     <string name="al_notif_open">Ouvrir les réglages</string>
+    <string name="lk_paste_cd">Coller le lien</string>
 </resources>
