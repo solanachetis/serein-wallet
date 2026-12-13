@@ -466,8 +466,6 @@
     <string name="al_current">Current price</string>
     <string name="al_notify_if">Notify me if %1$s…</string>
     <string name="al_custom">Other price, in dollars</string>
-    <string name="al_notify_above">Notify me if %1$s goes above %2$s</string>
-    <string name="al_notify_below">Notify me if %1$s drops below %2$s</string>
     <string name="al_mine">My alerts</string>
     <string name="al_line_above">%1$s above %2$s</string>
     <string name="al_line_below">%1$s below %2$s</string>
@@ -690,7 +688,7 @@
     <string name="al_price_now">Current price: %1$s</string>
     <string name="al_up">Rises (+10%)</string>
     <string name="al_down">Falls (−10%)</string>
-    <string name="al_custom_open">+ Pick another price in dollars</string>
+    <string name="al_custom_open">Pick another price in dollars</string>
     <string name="al_line_hit_above">%1$s went above %2$s</string>
     <string name="al_line_hit_below">%1$s went below %2$s</string>
     <string name="al_hit">Reached</string>
@@ -774,4 +772,12 @@
     <string name="act_kind_sell">Sold</string>
     <string name="act_kind_stake">Staking</string>
     <string name="act_kind_other">Operation</string>
+    <string name="al_active">Active</string>
+    <string name="al_custom_close">Close</string>
+    <string name="al_custom_same">Pick a price above or below today\'s (%1$s).</string>
+    <string name="al_set_above">Set alert · above %1$s</string>
+    <string name="al_set_below">Set alert · below %1$s</string>
+    <string name="al_notif_off_title">Notifications are off for Serein</string>
+    <string name="al_notif_off_sub">Allow them in the phone\'s settings so your price alerts and the sudden-withdrawal watch can reach you.</string>
+    <string name="al_notif_open">Open settings</string>
 </resources>

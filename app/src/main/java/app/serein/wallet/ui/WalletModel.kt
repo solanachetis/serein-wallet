@@ -21,6 +21,7 @@ import app.serein.wallet.core.mergeOlder
 import app.serein.wallet.core.UserMessage
 import app.serein.wallet.data.Contact
 import app.serein.wallet.data.PriceAlert
+import app.serein.wallet.data.hasWaiting
 import app.serein.wallet.data.Snapshot
 import app.serein.wallet.demo.Demo
 import app.serein.wallet.widget.BalanceWidget
@@ -347,6 +348,8 @@ class WalletModel(application: Application) : AndroidViewModel(application) {
 
     /** A coin alert when CoinGecko lists the token ([coinId]), an onchain alert by [mint] otherwise. */
     fun addAlert(coinId: String?, mint: String, symbol: String, above: Boolean, target: Double) {
+        // A second tap on the same target adds nothing.
+        if (alerts.hasWaiting(coinId, mint, above, target)) return
         val a = PriceAlert(System.currentTimeMillis(), coinId.orEmpty(), symbol, above, target, mint = if (coinId == null) mint else null)
         changeAlerts { it + a }
     }

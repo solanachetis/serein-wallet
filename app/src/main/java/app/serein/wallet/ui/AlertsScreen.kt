@@ -4,7 +4,15 @@ import app.serein.wallet.core.PoolWatch
 import androidx.compose.ui.res.stringResource
 import app.serein.wallet.R
 import android.Manifest
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.serein.wallet.data.hasWaiting
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -89,7 +97,17 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     // The alert waiting for the person to confirm its deletion: one touch on the bin is not enough.
     var deleting by remember { mutableStateOf<PriceAlert?>(null) }
-    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) pending?.invoke(); pending = null }
+    // Set when the phone refuses notifications: alerts would then never reach the person.
+    var notifDenied by remember { mutableStateOf(false) }
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) pending?.invoke() else notifDenied = true
+        pending = null
+    }
+    // Back from the phone's settings with notifications allowed: the note goes.
+    LifecycleResumeEffect(Unit) {
+        if (Notifications.allowed(activity)) notifDenied = false
+        onPauseOrDispose {}
+    }
     fun withPermission(action: () -> Unit) {
         if (Build.VERSION.SDK_INT >= 33 && !Notifications.allowed(activity)) {
             pending = action
@@ -117,13 +135,19 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
             return@ScreenColumn
         }
         Header(stringResource(R.string.tab_alerts))
+        if (notifDenied) NotificationsOff {
+            runCatching {
+                activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
+            }
+        }
 
         // 1. The watch on the money behind lesser-known tokens: Serein's own protection, first.
         val x = LocalExtra.current
-        Card(Modifier.border(1.dp, if (model.poolWatchEnabled) x.accent.copy(alpha = 0.7f) else x.line, Shape)) {
+        // On: a green edge and a green shield, which also show on the light theme.
+        Card(Modifier.border(1.dp, if (model.poolWatchEnabled) x.positive.copy(alpha = 0.55f) else x.line, Shape)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Shield, contentDescription = null, tint = x.accentText, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Filled.Shield, contentDescription = null, tint = if (model.poolWatchEnabled) x.positive else x.accentText, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
@@ -146,7 +170,7 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
                             if (followed.size == 1) stringResource(R.string.pw_active_one) else stringResource(R.string.pw_active_many, followed.size),
                             style = MaterialTheme.typography.bodyMedium, color = x.positive, modifier = Modifier.weight(1f),
                         )
-                        RowAction(stringResource(if (showFollowed) R.string.assets_hide else R.string.assets_show), todo = true) { showFollowed = !showFollowed }
+                        RowAction(stringResource(if (showFollowed) R.string.assets_hide else R.string.assets_show), todo = false) { showFollowed = !showFollowed }
                     }
                     if (showFollowed) Text(stringResource(R.string.pw_list, followed.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -179,7 +203,8 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
                     listOf(1.10, 0.90).forEach { f ->
                         val above = f > 1
                         val target = nice(price * f)
-                        TargetTile(above, target, stringResource(if (above) R.string.al_up else R.string.al_down), Modifier.weight(1f)) {
+                        val active = model.alerts.hasWaiting(coin.coinId, coin.mint, above, target)
+                        TargetTile(above, target, stringResource(if (above) R.string.al_up else R.string.al_down), active, Modifier.weight(1f)) {
                             withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, target) }
                         }
                     }
@@ -187,25 +212,39 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
                 Spacer(Modifier.height(4.dp))
                 if (!showCustom) {
                     TextButton(onClick = { showCustom = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.al_custom_open), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = custom, onValueChange = { custom = it.take(14) }, singleLine = true, suffix = { Text("$") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        label = { Text(stringResource(R.string.al_custom)) },
-                        shape = Shape, modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = custom, onValueChange = { custom = it.take(14) }, singleLine = true, prefix = { Text("$") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            label = { Text(stringResource(R.string.al_custom)) },
+                            shape = Shape, modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        // Closes the block without changing token.
+                        IconButton(onClick = { custom = ""; showCustom = false }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.al_custom_close))
+                        }
+                    }
                     val v = Fmt.parseAmount(custom)
                     if (v != null) {
                         Spacer(Modifier.height(10.dp))
-                        val above = v > price
-                        PrimaryButton(
-                            stringResource(if (above) R.string.al_notify_above else R.string.al_notify_below, coin.symbol, Fmt.price(v)),
-                            onClick = { withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, v); custom = ""; showCustom = false } },
-                            modifier = Modifier.aboveKeyboard(custom),
-                        )
+                        if (v <= 0 || Fmt.price(v) == Fmt.price(price)) {
+                            // Today's price, or nothing: there is no way to go for the alert to wait for.
+                            Text(stringResource(R.string.al_custom_same, Fmt.price(price)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            val above = v > price
+                            PrimaryButton(
+                                stringResource(if (above) R.string.al_set_above else R.string.al_set_below, Fmt.price(v)),
+                                onClick = { withPermission { model.addAlert(coin.coinId, coin.mint, coin.symbol, above, v); custom = ""; showCustom = false } },
+                                modifier = Modifier.aboveKeyboard(custom),
+                            )
+                        }
                     }
                 }
             }
@@ -306,18 +345,46 @@ fun AlertsScreen(model: WalletModel, activity: FragmentActivity) {
     }
 }
 
-/** One ready-made target: touching it sets the alert. */
+/** One ready-made target: touching it sets the alert. Once set, it says so and a second touch adds nothing. */
 @Composable
-private fun TargetTile(above: Boolean, target: Double, label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun TargetTile(above: Boolean, target: Double, label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val x = LocalExtra.current
     Column(
         modifier.clip(Shape).background(x.cardHigh)
-            .clickable(onClickLabel = stringResource(R.string.al_create), onClick = onClick)
+            .border(if (active) 1.5.dp else 0.dp, if (active) x.positive.copy(alpha = 0.55f) else Color.Transparent, Shape)
+            .clickable(enabled = !active, onClickLabel = stringResource(R.string.al_create), onClick = onClick)
             .heightIn(min = 84.dp).padding(horizontal = 14.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
     ) {
         Text(label.uppercase(uiLocale()), style = MaterialTheme.typography.labelMedium, color = if (above) x.positive else x.negative)
         Spacer(Modifier.height(4.dp))
         FitText(if (target >= 1) Fmt.usdWhole(target) else Fmt.price(target), MaterialTheme.typography.headlineSmall, min = 18.sp)
+        if (active) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = x.positive, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.al_active).uppercase(uiLocale()), style = MaterialTheme.typography.labelMedium, color = x.positive)
+            }
+        }
+    }
+}
+
+/** Notifications refused: alerts would stay silent, so say it once, calmly, with the way to the phone's settings. */
+@Composable
+private fun NotificationsOff(onOpen: () -> Unit) {
+    val c = LocalExtra.current.warn
+    Row(
+        Modifier.fillMaxWidth().clip(Shape).background(c.copy(alpha = 0.13f)).padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(Icons.Filled.NotificationsOff, contentDescription = null, tint = c, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.al_notif_off_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.al_notif_off_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            RowAction(stringResource(R.string.al_notif_open), todo = true, onClick = onOpen)
+        }
     }
 }

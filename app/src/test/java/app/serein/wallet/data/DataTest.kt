@@ -299,3 +299,21 @@ class MarketCheckTest {
         assertEquals(100.0, s.totalUsd, 1e-9) // its 1 000 TAIL at $0.50 are left out
     }
 }
+
+class AlertTest {
+    @Test
+    fun sameWaitingAlertIsFound() {
+        val list = listOf(
+            PriceAlert(1, "solana", "SOL", above = true, targetUsd = 150.0),
+            PriceAlert(2, "", "BONK", above = false, targetUsd = 0.000012, mint = FAKE_USDC),
+            PriceAlert(3, "jupiter", "JUP", above = true, targetUsd = 1.2, triggered = true),
+        )
+        assertTrue(list.hasWaiting("solana", "So111", above = true, target = 150.0))
+        assertFalse(list.hasWaiting("solana", "So111", above = false, target = 150.0))
+        assertFalse(list.hasWaiting("solana", "So111", above = true, target = 151.0))
+        assertTrue(list.hasWaiting(null, FAKE_USDC, above = false, target = 0.000012))
+        assertFalse(list.hasWaiting(null, USDC, above = false, target = 0.000012))
+        // Reached alerts don't count: the same target can be set again.
+        assertFalse(list.hasWaiting("jupiter", "JUP", above = true, target = 1.2))
+    }
+}

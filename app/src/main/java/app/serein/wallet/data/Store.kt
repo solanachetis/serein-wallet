@@ -32,6 +32,12 @@ data class PriceAlert(
     val triggeredAt: Long? = null,
 )
 
+/** True when the same alert is already waiting: same coin (or same mint), same side, same price. */
+fun List<PriceAlert>.hasWaiting(coinId: String?, mint: String, above: Boolean, target: Double): Boolean = any {
+    !it.triggered && it.above == above && kotlin.math.abs(it.targetUsd - target) <= target * 1e-9 &&
+        (if (coinId != null) it.coinId == coinId else it.coinId.isEmpty() && it.mint == mint)
+}
+
 /**
  * Everything the app remembers, in the app's private storage. No key, no secret phrase, ever:
  * those stay in the Seed Vault. The wallet's public address and the wallet app's session token are here.

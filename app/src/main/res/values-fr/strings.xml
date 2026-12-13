@@ -461,8 +461,6 @@
     <string name="al_current">Prix actuel</string>
     <string name="al_notify_if">Me prévenir si %1$s…</string>
     <string name="al_custom">Autre prix, en dollars</string>
-    <string name="al_notify_above">Me prévenir si %1$s dépasse %2$s</string>
-    <string name="al_notify_below">Me prévenir si %1$s descend sous %2$s</string>
     <string name="al_mine">Mes alertes</string>
     <string name="al_line_above">%1$s dépasse %2$s</string>
     <string name="al_line_below">%1$s descend sous %2$s</string>
@@ -685,7 +683,7 @@
     <string name="al_price_now">Prix actuel : %1$s</string>
     <string name="al_up">Monte (+10 %)</string>
     <string name="al_down">Baisse (−10 %)</string>
-    <string name="al_custom_open">+ Choisir un autre prix en dollars</string>
+    <string name="al_custom_open">Choisir un autre prix en dollars</string>
     <string name="al_line_hit_above">%1$s a dépassé %2$s</string>
     <string name="al_line_hit_below">%1$s est passé sous %2$s</string>
     <string name="al_hit">Atteint</string>
@@ -769,4 +767,12 @@
     <string name="act_kind_sell">Vente</string>
     <string name="act_kind_stake">Staking</string>
     <string name="act_kind_other">Opération</string>
+    <string name="al_active">Active</string>
+    <string name="al_custom_close">Fermer</string>
+    <string name="al_custom_same">Choisis un prix au-dessus ou en dessous de celui du jour (%1$s).</string>
+    <string name="al_set_above">Créer l\'alerte · au-dessus de %1$s</string>
+    <string name="al_set_below">Créer l\'alerte · sous %1$s</string>
+    <string name="al_notif_off_title">Les notifications de Serein sont coupées</string>
+    <string name="al_notif_off_sub">Autorise-les dans les Réglages du téléphone pour que tes alertes de prix et la veille anti-retrait brutal puissent t\'arriver.</string>
+    <string name="al_notif_open">Ouvrir les réglages</string>
 </resources>
