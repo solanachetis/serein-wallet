@@ -36,8 +36,11 @@ enum class Tab(@StringRes val label: Int) {
 }
 
 sealed interface Route {
-    /** [to]: a contact's address, from "Send quickly to…": the flow opens on the amount. */
-    data class Send(val to: String? = null) : Route
+    /**
+     * [to]: a contact's address, from "Send quickly to…": the flow opens on the amount.
+     * [tokenKey]: the token chosen beforehand, from its page in Assets.
+     */
+    data class Send(val to: String? = null, val tokenKey: String? = null) : Route
     data object Receive : Route
     /** [mint]: the token of a reached alert, given if held, otherwise to pick on the receive side. */
     data class Swap(val mint: String? = null) : Route

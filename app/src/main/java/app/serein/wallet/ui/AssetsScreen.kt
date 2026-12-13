@@ -40,6 +40,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import app.serein.wallet.core.Programs
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -80,58 +84,68 @@ fun AssetsScreen(model: WalletModel) {
     val snap = model.snapshot
     val x = LocalExtra.current
     var showSetAside by remember { mutableStateOf(false) }
-    ScreenColumn {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Header(stringResource(R.string.tab_assets)) }
-            if (snap != null && !model.masked) {
-                Text(
-                    stringResource(R.string.home_24h, Fmt.usdSigned(snap.change24hUsd)),
-                    style = MaterialTheme.typography.titleSmall, color = if (snap.change24hUsd >= 0) x.positive else x.negative,
-                )
-            }
-        }
-        if (snap == null) {
-            if (model.loading) Busy(stringResource(R.string.home_reading))
-            model.loadError?.let { ErrorBox(it, onRetry = { model.refresh() }) }
-            return@ScreenColumn
-        }
-        val (main, risky) = snap.holdings.partition { it.counted || it.isSol }
-        AllocationCard(model, snap.totalUsd, snap.pricesAt, main)
-        model.loadError?.let { ErrorBox(it, onRetry = { model.refresh() }) }
-        SectionTitle(stringResource(R.string.assets_yours), modifier = Modifier.padding(top = 4.dp))
-        HoldingPanel(main, model.reported, model.masked) { model.open(Route.Token(it.key)) }
-        if (risky.isNotEmpty()) {
-            // Scams and tokens nobody buys: folded on one line, out of the way, still there to look at.
-            Panel {
-                Row(
-                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (showSetAside) R.string.assets_hide else R.string.assets_show)) { showSetAside = !showSetAside }
-                        .heightIn(min = 72.dp).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            if (risky.size == 1) stringResource(R.string.assets_set_aside_one) else stringResource(R.string.assets_set_aside_many, risky.size),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(stringResource(R.string.assets_set_aside_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    // Pulling the list down reads the wallet again.
+    PullToRefreshBox(isRefreshing = model.loading && snap != null, onRefresh = { model.refresh() }) {
+        ScreenColumn {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Header(stringResource(R.string.tab_assets)) }
+                if (snap != null && !model.masked) {
                     Text(
-                        stringResource(if (showSetAside) R.string.assets_hide else R.string.assets_show).uppercase(uiLocale()),
-                        style = MaterialTheme.typography.labelLarge, color = x.accentText,
+                        stringResource(R.string.home_24h, Fmt.usdSigned(snap.change24hUsd)),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = when {
+                            // No real move: grey, rather than a green "+$0.00".
+                            kotlin.math.abs(snap.change24hUsd) < 0.005 -> MaterialTheme.colorScheme.onSurfaceVariant
+                            snap.change24hUsd >= 0 -> x.positive
+                            else -> x.negative
+                        },
                     )
                 }
             }
-            if (showSetAside) {
-                Text(stringResource(R.string.assets_excluded_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                HoldingPanel(risky, model.reported, model.masked) { model.open(Route.Token(it.key)) }
+            if (snap == null) {
+                if (model.loading) Busy(stringResource(R.string.home_reading))
+                model.loadError?.let { ErrorBox(it, onRetry = { model.refresh() }) }
+                return@ScreenColumn
             }
+            val (main, risky) = snap.holdings.partition { it.counted || it.isSol }
+            AllocationCard(model, snap.totalUsd, snap.pricesAt, main)
+            model.loadError?.let { ErrorBox(it, onRetry = { model.refresh() }) }
+            SectionTitle(stringResource(R.string.assets_yours), modifier = Modifier.padding(top = 4.dp))
+            HoldingPanel(main, model.reported, model.masked) { model.open(Route.Token(it.key)) }
+            if (risky.isNotEmpty()) {
+                // Scams and tokens nobody buys: folded on one line, out of the way, still there to look at.
+                Panel {
+                    Row(
+                        Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (showSetAside) R.string.assets_hide else R.string.assets_show)) { showSetAside = !showSetAside }
+                            .heightIn(min = 72.dp).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(40.dp).clip(Shape).background(x.cardHigh), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (risky.size == 1) stringResource(R.string.assets_set_aside_one) else stringResource(R.string.assets_set_aside_many, risky.size),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(stringResource(R.string.assets_set_aside_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(
+                            stringResource(if (showSetAside) R.string.assets_hide else R.string.assets_show).uppercase(uiLocale()),
+                            // Plain, not yellow: nothing here invites to open the scams.
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+                if (showSetAside) {
+                    Text(stringResource(R.string.assets_excluded_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HoldingPanel(risky, model.reported, model.masked) { model.open(Route.Token(it.key)) }
+                }
+            }
+            Text(stringResource(R.string.assets_tap_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CoinGeckoCredit()
         }
-        Text(stringResource(R.string.assets_tap_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        CoinGeckoCredit()
     }
 }
 
@@ -142,13 +156,17 @@ private fun AllocationCard(model: WalletModel, total: Double, pricesAt: Long, ma
     val x = LocalExtra.current
     val valued = main.mapNotNull { h -> h.valueUsd?.takeIf { it > 0 }?.let { h.symbol to it } }.sortedByDescending { it.second }
     val sum = valued.sumOf { it.second }
+    // Crumbs under 1 % are not drawn: they would show as "0 %" and push the bar past its end. They are counted in one quiet line.
+    val (big, tiny) = valued.partition { sum > 0 && it.second / sum >= 0.01 }
     val parts: List<Pair<String?, Double>> = buildList {
-        valued.take(3).forEach { add(it.first to it.second / sum) }
-        val rest = valued.drop(3).sumOf { it.second }
+        big.take(3).forEach { add(it.first to it.second / sum) }
+        val rest = big.drop(3).sumOf { it.second }
         if (rest > 0) add(null to rest / sum)
     }
     val greys = listOf(0.62f, 0.4f, 0.24f)
-    fun colorOf(i: Int) = if (i == 0) x.accent else androidx.compose.ui.graphics.Color.White.copy(alpha = greys[(i - 1).coerceAtMost(2)])
+    // Greys drawn from the text colour, so the bar shows on the dark card and on the white one alike.
+    val ink = MaterialTheme.colorScheme.onSurface
+    fun colorOf(i: Int) = if (i == 0) x.accent else ink.copy(alpha = greys[(i - 1).coerceAtMost(2)])
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
             FitText(if (model.masked) MASK_USD else Fmt.usd(total), MaterialTheme.typography.displayMedium, min = 32.sp, modifier = Modifier.weight(1f))
@@ -158,18 +176,23 @@ private fun AllocationCard(model: WalletModel, total: Double, pricesAt: Long, ma
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        StaleNote(pricesAt)
-        if (sum > 0 && !model.masked) {
+        StaleNote(pricesAt, onRefresh = { model.refresh() })
+        if (parts.isNotEmpty() && !model.masked) {
             Spacer(Modifier.height(12.dp))
             val colors = parts.indices.map { colorOf(it) }
             Spacer(
                 Modifier.fillMaxWidth().height(12.dp).drawBehind {
                     val lean = size.height * 0.4f
                     val gap = 3.dp.toPx()
+                    // The drawn parts share the width left after the gaps; a small part keeps a visible minimum,
+                    // taken from the biggest so the bar always ends at the edge.
+                    val usable = size.width - gap * (parts.size - 1)
+                    val drawn = parts.sumOf { it.second }
+                    val widths = parts.map { (usable * (it.second / drawn)).toFloat().coerceAtLeast(lean * 2f) }.toMutableList()
+                    widths[0] -= widths.sum() - usable
                     var start = 0f
-                    parts.forEachIndexed { i, (_, share) ->
-                        val w = (size.width * share.toFloat()).coerceAtLeast(lean * 2f)
-                        val end = (start + w).coerceAtMost(size.width)
+                    parts.forEachIndexed { i, _ ->
+                        val end = start + widths[i]
                         drawPath(
                             androidx.compose.ui.graphics.Path().apply {
                                 moveTo(start + lean, 0f); lineTo(end, 0f); lineTo(end - lean, size.height); lineTo(start, size.height); close()
@@ -181,16 +204,25 @@ private fun AllocationCard(model: WalletModel, total: Double, pricesAt: Long, ma
                 },
             )
             Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                parts.forEachIndexed { i, (symbol, share) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(9.dp).background(colors[i]))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "${symbol ?: stringResource(R.string.assets_other)} ${(share * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            Row(verticalAlignment = Alignment.Top) {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    parts.forEachIndexed { i, (symbol, share) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(9.dp).background(colors[i]))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "${symbol ?: stringResource(R.string.assets_other)} ${(share * 100).roundToInt().coerceAtLeast(1)}%",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
+                }
+                if (tiny.isNotEmpty()) {
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        if (tiny.size == 1) stringResource(R.string.assets_tiny_one) else stringResource(R.string.assets_tiny_many, tiny.size),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -289,6 +321,19 @@ fun TokenScreen(model: WalletModel, key: String) {
                 }
             }
         }
+        // Send or swap this token in one touch, only when it is held and not a suspected scam.
+        val safe = h.verdict.trust != TokenTrust.SUSPICIOUS && h.verdict.trust != TokenTrust.BLOCKED && h.mint !in model.reported
+        if (h.amount > 0 && safe) {
+            val swappable = h.isSol || (h.counted && h.mint != Programs.WSOL_MINT)
+            val paused = model.sendsPaused
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val send = stringResource(R.string.action_send)
+                // While sends are paused, Send is not yellow; its screen says why if touched.
+                if (paused) SecondaryButton(send, onClick = { model.open(Route.Send(tokenKey = h.key)) }, modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.ArrowForward)
+                else PrimaryButton(send, onClick = { model.open(Route.Send(tokenKey = h.key)) }, modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.ArrowForward)
+                if (swappable) SecondaryButton(stringResource(R.string.action_swap), onClick = { model.open(Route.Swap(mint = h.mint)) }, modifier = Modifier.weight(1f), icon = Icons.Filled.SwapHoriz)
+            }
+        }
         // One calm alert at the top, the most serious one: the figures below say the rest.
         val reportedByMe = h.mint in model.reported
         val marketWarnings = check?.let { TokenSafety.marketWarnings(it, wellKnown) }.orEmpty()
@@ -333,8 +378,16 @@ fun TokenScreen(model: WalletModel, key: String) {
         }
         if (!h.isSol) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // The address itself in upright monospace, like every address.
+                val short = Fmt.short(h.mint)
+                val line = stringResource(R.string.asset_mint, short)
+                val at = line.indexOf(short)
                 Text(
-                    stringResource(R.string.asset_mint, Fmt.short(h.mint)), style = MaterialTheme.typography.bodyMedium,
+                    buildAnnotatedString {
+                        append(line)
+                        if (at >= 0) addStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontStyle = androidx.compose.ui.text.font.FontStyle.Normal, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface), at, at + short.length)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
                 val label = stringResource(R.string.asset_address_label)
@@ -372,7 +425,8 @@ private fun PriceChartCard(model: WalletModel, key: String, price: Double?, onch
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf(1 to stringResource(R.string.range_24h), 7 to stringResource(R.string.range_7d), 30 to stringResource(R.string.range_30d)).forEach { (d, label) ->
-                Choice(label, selected = days == d, onClick = { days = d })
+                // The old line goes while the new period loads, so it doesn't look stuck.
+                Choice(label, selected = days == d, onClick = { if (days != d) { days = d; data = null; error = null } })
             }
             if (unreliable) {
                 Spacer(Modifier.weight(1f))
@@ -472,7 +526,7 @@ fun PriceChart(points: List<Pair<Long, Double>>, days: Int, unreliable: Boolean 
     val shown = touched?.let { points[it] } ?: points.last()
     val longPattern = stringResource(R.string.chart_time_pattern_long)
     val fmt = DateTimeFormatter.ofPattern(if (days == 1) "HH:mm" else longPattern, uiLocale())
-    val change = (last - first) / first * 100
+    val change = if (first > 0) (last - first) / first * 100 else 0.0
 
     Text(
         if (touched != null) "${Fmt.price(shown.second)} — ${Instant.ofEpochMilli(shown.first).atZone(ZoneId.systemDefault()).format(fmt)}"

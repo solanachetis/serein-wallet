@@ -115,7 +115,7 @@ private const val USUAL_FEE_LAMPORTS = 5_000L
  * receipt. The main button of each step stays under the thumb, above the keyboard.
  */
 @Composable
-fun SendFlow(model: WalletModel, to: String? = null) {
+fun SendFlow(model: WalletModel, to: String? = null, tokenKey: String? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val sender = LocalWalletHost.current
@@ -128,7 +128,7 @@ fun SendFlow(model: WalletModel, to: String? = null) {
     var clipboardChanged by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
     var qrWarning by remember { mutableStateOf<Txt?>(null) }
-    var key by remember { mutableStateOf("sol") }
+    var key by remember { mutableStateOf(tokenKey ?: "sol") }
     var pickingToken by remember { mutableStateOf(false) }
     var amountText by remember { mutableStateOf("") }
     // Amounts are typed in dollars by default; in the token itself when it has no reliable price.

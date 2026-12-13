@@ -327,7 +327,7 @@ private fun Main(model: WalletModel, activity: FragmentActivity) {
 @Composable
 private fun RouteScreen(model: WalletModel, route: Route) {
     when (route) {
-        is Route.Send -> SendFlow(model, route.to)
+        is Route.Send -> SendFlow(model, route.to, route.tokenKey)
         Route.Receive -> ReceiveScreen(model)
         is Route.Swap -> SwapScreen(model, route.mint)
         Route.Backup -> BackupScreen(model)
