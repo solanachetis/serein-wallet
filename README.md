@@ -7,7 +7,7 @@ Serein is a native Android app (Kotlin, Jetpack Compose) for the Solana Seeker. 
 The long tail of Solana is where people get hurt: tokens with no market, lookalikes of real tokens, supplies one wallet controls. Serein reads CoinGecko's onchain data for **any** Solana token, not only listed coins, and puts it in plain words right where you decide: on the token's page, in the swap screen and in price alerts.
 
 - **Download the APK:** [latest release](../../releases/latest)
-- **Demo video (3 min):** _link to be added_
+- **Demo video (3 min):** [Watch on YouTube](https://youtu.be/nL2Dy2kKxOw)
 - **Try it without a wallet:** open the app and tap **Try the demo wallet**. It shows a made-up wallet and never signs anything.
 
 | Home | Market check | Swap search | Send to a .skr name |
@@ -130,7 +130,7 @@ The relay is the only server the app sends requests to; the one exception is tok
 You need JDK 17 or later (Android Studio's bundled JBR works) and the Android SDK with platform 37.
 
 ```sh
-./gradlew :app:testDebugUnitTest   # 78 unit tests
+./gradlew :app:testDebugUnitTest   # 91 unit tests
 ./gradlew :app:assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 ```
 
